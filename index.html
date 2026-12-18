@@ -1,15 +1,19 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>KrishiSetu (कृषि सेतु) — Centralized Agricultural Schemes & Guidance Platform</title>
-  <meta name="description" content="A centralized digital bridge helping Indian farmers discover, verify eligibility, and receive step-by-step guidance for 36+ Central, State, and NGO agricultural welfare schemes.">
-  
+  <meta name="description"
+    content="A centralized digital bridge helping Indian farmers discover, verify eligibility, and receive step-by-step guidance for 36+ Central, State, and NGO agricultural welfare schemes.">
+
   <!-- CSS Stylesheet with Design Tokens and Motion Interactivity -->
   <link rel="stylesheet" href="css/style.css">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌾</text></svg>">
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌾</text></svg>">
 </head>
+
 <body>
 
   <!-- ==========================================================================
@@ -17,11 +21,13 @@
        ========================================================================== -->
   <header class="top-bar">
     <div class="top-bar-left">
-      <span data-i18n="topBarTitle">KrishiSetu — Independent Academic PBL Project · Farmer Scheme &amp; Loan Guidance Directory (Not an Official Government Portal)</span>
+      <span data-i18n="topBarTitle">KrishiSetu — Independent Academic PBL Project · Farmer Scheme &amp; Loan Guidance
+        Directory (Not an Official Government Portal)</span>
     </div>
     <div class="top-bar-right">
       <span data-i18n="topBarVerified">Directory Data · Updated December 2026</span>
-      <button class="lang-toggle-btn" id="langToggleBtn" onclick="toggleLanguage()" title="Switch Language / भाषा बदलें">
+      <button class="lang-toggle-btn" id="langToggleBtn" onclick="toggleLanguage()"
+        title="Switch Language / भाषा बदलें">
         <span>🌐 English</span>
         <span class="lang-active-tag">EN</span>
       </button>
@@ -32,7 +38,8 @@
        Sticky Navigation Bar
        ========================================================================== -->
   <nav class="top-nav" id="topNav">
-    <button class="hamburger-btn" id="hamburgerBtn" aria-expanded="false" aria-controls="sideNavPanel" aria-label="Open navigation menu">
+    <button class="hamburger-btn" id="hamburgerBtn" aria-expanded="false" aria-controls="sideNavPanel"
+      aria-label="Open navigation menu">
       <span class="hamburger-line"></span>
       <span class="hamburger-line"></span>
       <span class="hamburger-line"></span>
@@ -73,7 +80,7 @@
        Main App Layout: Left Side-Nav + Main Content Area
        ========================================================================== -->
   <div class="app-layout">
-    
+
     <!-- Side Navigation Menu -->
     <aside class="side-nav" id="sideNavPanel">
       <div>
@@ -137,8 +144,10 @@
         <div class="side-nav-help-card">
           <span style="font-size: 1.25rem;">🤖</span>
           <div>
-            <div style="font-weight: 600; color: var(--color-primary); font-size: 0.8125rem;" data-i18n="aiAssistantTitle">Krishi Mitra AI</div>
-            <div style="font-size: 0.72rem; color: var(--color-ink-faint);" data-i18n="aiAssistantSubtitle">24/7 Scheme Assistant</div>
+            <div style="font-weight: 600; color: var(--color-primary); font-size: 0.8125rem;"
+              data-i18n="aiAssistantTitle">Krishi Mitra AI</div>
+            <div style="font-size: 0.72rem; color: var(--color-ink-faint);" data-i18n="aiAssistantSubtitle">24/7 Scheme
+              Assistant</div>
           </div>
         </div>
       </div>
@@ -173,23 +182,26 @@
             </h1>
 
             <p class="volt-hero-subtitle" data-i18n="heroSubtitle">
-              KrishiSetu turns complex government scheme rules into a clear view of your subsidies, eligibility, and step-by-step application guidance.
+              KrishiSetu turns complex government scheme rules into a clear view of your subsidies, eligibility, and
+              step-by-step application guidance.
             </p>
 
             <!-- Live Instant Search with Autosuggest -->
             <div class="hero-search-wrapper">
               <span class="hero-search-icon">🔍</span>
               <input type="text" class="hero-search-input" id="heroSearchInput"
-                     placeholder="Search by scheme name, crop, subsidy, or keyword (e.g. PM-KISAN, drip, KCC, drone)..."
-                     autocomplete="off" data-i18n="searchPlaceholder">
-              <a href="schemes.html" class="btn-primary" style="display:inline-flex; align-items:center;" data-i18n="heroExploreBtn">Explore 36+ Schemes</a>
+                placeholder="Search by scheme name, crop, subsidy, or keyword (e.g. PM-KISAN, drip, KCC, drone)..."
+                autocomplete="off" data-i18n="searchPlaceholder">
+              <a href="schemes.html" class="btn-primary" style="display:inline-flex; align-items:center;"
+                data-i18n="heroExploreBtn">Explore 36+ Schemes</a>
 
               <!-- Floating Autosuggest Results Dropdown -->
               <div class="search-autosuggest" id="heroAutoSuggest"></div>
             </div>
 
             <div class="volt-hero-cta-row">
-              <a href="eligibility.html" class="btn-primary btn-accent" data-i18n="heroEligBtn">Check My Eligibility →</a>
+              <a href="eligibility.html" class="btn-primary btn-accent" data-i18n="heroEligBtn">Check My Eligibility
+                →</a>
               <a href="compare.html" class="btn-outline" data-i18n="navCompare">⚖️ Compare Schemes</a>
             </div>
 
@@ -218,13 +230,15 @@
               <span class="volt-spark-icon" aria-hidden="true">🌾</span>
               <span class="volt-hover-hint" data-i18n="hoverBlocksHint">hover the blocks!</span>
               <svg class="volt-pointer-arrow" viewBox="0 0 64 44" fill="none" aria-hidden="true">
-                <path d="M6 6 C28 6, 46 16, 52 38" stroke="#1F3B2C" stroke-width="2" stroke-linecap="round"/>
-                <path d="M44 33 L52 39 L57 30" stroke="#1F3B2C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M6 6 C28 6, 46 16, 52 38" stroke="#1F3B2C" stroke-width="2" stroke-linecap="round" />
+                <path d="M44 33 L52 39 L57 30" stroke="#1F3B2C" stroke-width="2" stroke-linecap="round"
+                  stroke-linejoin="round" />
               </svg>
             </div>
 
             <!-- Floating Scheme Diagnostic Readout Card -->
-            <div class="volt-status-card" id="voltStatusCard" role="region" aria-live="polite" aria-label="Selected Scheme Preview">
+            <div class="volt-status-card" id="voltStatusCard" role="region" aria-live="polite"
+              aria-label="Selected Scheme Preview">
               <div class="volt-metric-row">
                 <div class="volt-metric-label">
                   <span class="volt-dot dot-green"></span>
@@ -264,29 +278,30 @@
             </div>
 
             <!-- Interactive Isometric Indian Farmland & Welfare Scheme Map -->
-            <svg class="volt-iso-svg" viewBox="0 0 640 440" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interactive isometric Indian farmland scheme map">
+            <svg class="volt-iso-svg" viewBox="0 0 640 440" fill="none" xmlns="http://www.w3.org/2000/svg" role="img"
+              aria-label="Interactive isometric Indian farmland scheme map">
               <title>Interactive Isometric Indian Farmland Welfare Scheme Map</title>
               <defs>
                 <filter id="blockGlow" x="-25%" y="-25%" width="150%" height="150%">
-                  <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#1F3B2C" flood-opacity="0.16"/>
+                  <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#1F3B2C" flood-opacity="0.16" />
                 </filter>
               </defs>
 
               <!-- Subtle Isometric Ground Grid -->
               <g class="iso-ground-grid" stroke="#D5DFD8" stroke-width="1" opacity="0.75">
-                <line x1="150" y1="255" x2="365" y2="131"/>
-                <line x1="188" y1="277" x2="403" y2="153"/>
-                <line x1="226" y1="299" x2="441" y2="175"/>
-                <line x1="264" y1="321" x2="479" y2="197"/>
-                <line x1="302" y1="343" x2="517" y2="219"/>
-                <line x1="340" y1="365" x2="555" y2="241"/>
+                <line x1="150" y1="255" x2="365" y2="131" />
+                <line x1="188" y1="277" x2="403" y2="153" />
+                <line x1="226" y1="299" x2="441" y2="175" />
+                <line x1="264" y1="321" x2="479" y2="197" />
+                <line x1="302" y1="343" x2="517" y2="219" />
+                <line x1="340" y1="365" x2="555" y2="241" />
 
-                <line x1="150" y1="255" x2="340" y2="365"/>
-                <line x1="193" y1="230" x2="383" y2="340"/>
-                <line x1="236" y1="205" x2="426" y2="315"/>
-                <line x1="279" y1="180" x2="469" y2="290"/>
-                <line x1="322" y1="155" x2="512" y2="265"/>
-                <line x1="365" y1="131" x2="555" y2="241"/>
+                <line x1="150" y1="255" x2="340" y2="365" />
+                <line x1="193" y1="230" x2="383" y2="340" />
+                <line x1="236" y1="205" x2="426" y2="315" />
+                <line x1="279" y1="180" x2="469" y2="290" />
+                <line x1="322" y1="155" x2="512" y2="265" />
+                <line x1="365" y1="131" x2="555" y2="241" />
               </g>
 
               <!-- Isometric Indian Farmland & Terraced Agricultural Plot -->
@@ -297,70 +312,86 @@
                 <!-- 1. Earthen Soil Cross-Section Slab -->
                 <g class="iso-soil-slab">
                   <!-- Left topsoil & deeper loam layers -->
-                  <polygon points="152,247 335,353 335,363 152,257" fill="#8D6E4C" stroke="#5A4129" stroke-width="1.2"/>
-                  <polygon points="152,257 335,363 335,375 152,269" fill="#6D5135" stroke="#5A4129" stroke-width="1.2"/>
+                  <polygon points="152,247 335,353 335,363 152,257" fill="#8D6E4C" stroke="#5A4129"
+                    stroke-width="1.2" />
+                  <polygon points="152,257 335,363 335,375 152,269" fill="#6D5135" stroke="#5A4129"
+                    stroke-width="1.2" />
                   <!-- Right topsoil & deeper loam layers -->
-                  <polygon points="335,353 538,236 538,246 335,363" fill="#7D5E3F" stroke="#5A4129" stroke-width="1.2"/>
-                  <polygon points="335,363 538,246 538,258 335,375" fill="#5E452C" stroke="#5A4129" stroke-width="1.2"/>
+                  <polygon points="335,353 538,236 538,246 335,363" fill="#7D5E3F" stroke="#5A4129"
+                    stroke-width="1.2" />
+                  <polygon points="335,363 538,246 538,258 335,375" fill="#5E452C" stroke="#5A4129"
+                    stroke-width="1.2" />
                 </g>
 
                 <!-- 2. Terraced Green Farmland Bed & Raised Bund (Medh) -->
                 <g class="iso-field-surface">
-                  <polygon points="355,130 538,236 335,353 152,247" fill="#E6F2E8" stroke="#2E5A3E" stroke-width="2.2"/>
+                  <polygon points="355,130 538,236 335,353 152,247" fill="#E6F2E8" stroke="#2E5A3E"
+                    stroke-width="2.2" />
                   <!-- Inner Raised Cultivated Terrace -->
-                  <polygon points="355,144 514,236 335,339 176,247" fill="#EFF7F0" stroke="#78A885" stroke-width="1.2" stroke-dasharray="6 3"/>
+                  <polygon points="355,144 514,236 335,339 176,247" fill="#EFF7F0" stroke="#78A885" stroke-width="1.2"
+                    stroke-dasharray="6 3" />
                   <!-- Subtle Plot Divider Bund -->
-                  <line x1="254" y1="188" x2="436" y2="294" stroke="#A6CBB0" stroke-width="1.4" opacity="0.7"/>
+                  <line x1="254" y1="188" x2="436" y2="294" stroke="#A6CBB0" stroke-width="1.4" opacity="0.7" />
                 </g>
 
                 <!-- 3. Tilled Crop Furrows & Ridges -->
                 <g class="iso-crop-furrows" stroke-linecap="round">
                   <!-- Front-left tilled furrow rows -->
-                  <line x1="184" y1="248" x2="278" y2="302" stroke="#B7D6BE" stroke-width="2"/>
-                  <line x1="196" y1="241" x2="290" y2="295" stroke="#9BC4A5" stroke-width="1.5" stroke-dasharray="5 4"/>
-                  <line x1="208" y1="234" x2="302" y2="288" stroke="#B7D6BE" stroke-width="2"/>
-                  <line x1="220" y1="227" x2="314" y2="281" stroke="#9BC4A5" stroke-width="1.5" stroke-dasharray="5 4"/>
+                  <line x1="184" y1="248" x2="278" y2="302" stroke="#B7D6BE" stroke-width="2" />
+                  <line x1="196" y1="241" x2="290" y2="295" stroke="#9BC4A5" stroke-width="1.5"
+                    stroke-dasharray="5 4" />
+                  <line x1="208" y1="234" x2="302" y2="288" stroke="#B7D6BE" stroke-width="2" />
+                  <line x1="220" y1="227" x2="314" y2="281" stroke="#9BC4A5" stroke-width="1.5"
+                    stroke-dasharray="5 4" />
                   <!-- Rear-left tilled furrow rows -->
-                  <line x1="240" y1="202" x2="308" y2="162" stroke="#B7D6BE" stroke-width="1.8"/>
-                  <line x1="254" y1="210" x2="322" y2="170" stroke="#9BC4A5" stroke-width="1.4" stroke-dasharray="4 4"/>
-                  <line x1="268" y1="218" x2="336" y2="178" stroke="#B7D6BE" stroke-width="1.8"/>
+                  <line x1="240" y1="202" x2="308" y2="162" stroke="#B7D6BE" stroke-width="1.8" />
+                  <line x1="254" y1="210" x2="322" y2="170" stroke="#9BC4A5" stroke-width="1.4"
+                    stroke-dasharray="4 4" />
+                  <line x1="268" y1="218" x2="336" y2="178" stroke="#B7D6BE" stroke-width="1.8" />
                 </g>
 
                 <!-- 4. Isometric Irrigation Water Channel -->
                 <g class="iso-irrigation-canal">
-                  <polygon points="342,340 520,237 510,231 332,334" fill="#7EC8E3" stroke="#4FA6C8" stroke-width="1.3"/>
+                  <polygon points="342,340 520,237 510,231 332,334" fill="#7EC8E3" stroke="#4FA6C8"
+                    stroke-width="1.3" />
                   <!-- Soft water-flow ripple highlights -->
-                  <line class="canal-ripple" x1="358" y1="327" x2="405" y2="300" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" opacity="0.8"/>
-                  <line class="canal-ripple" x1="422" y1="290" x2="468" y2="263" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" opacity="0.75"/>
-                  <line class="canal-ripple" x1="482" y1="255" x2="505" y2="242" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" opacity="0.7"/>
+                  <line class="canal-ripple" x1="358" y1="327" x2="405" y2="300" stroke="#FFFFFF" stroke-width="1.5"
+                    stroke-linecap="round" opacity="0.8" />
+                  <line class="canal-ripple" x1="422" y1="290" x2="468" y2="263" stroke="#FFFFFF" stroke-width="1.5"
+                    stroke-linecap="round" opacity="0.75" />
+                  <line class="canal-ripple" x1="482" y1="255" x2="505" y2="242" stroke="#FFFFFF" stroke-width="1.4"
+                    stroke-linecap="round" opacity="0.7" />
                 </g>
 
                 <!-- 5. Golden Wheat Sheaves & Leafy Crop Sprouts (Outer Margins Only) -->
                 <g class="iso-wheat-accents">
                   <!-- Front-left golden wheat cluster -->
                   <g transform="translate(182, 246)">
-                    <path d="M0,12 Q-2,2 -6,-5" stroke="#C48E2E" stroke-width="1.6" stroke-linecap="round" fill="none"/>
-                    <ellipse cx="-6" cy="-7" rx="2.4" ry="4.5" transform="rotate(-18 -6 -7)" fill="#D9A441"/>
-                    <path d="M4,14 Q5,3 4,-6" stroke="#C48E2E" stroke-width="1.6" stroke-linecap="round" fill="none"/>
-                    <ellipse cx="4" cy="-8" rx="2.4" ry="4.8" fill="#D9A441"/>
-                    <path d="M8,16 Q11,6 14,-2" stroke="#C48E2E" stroke-width="1.6" stroke-linecap="round" fill="none"/>
-                    <ellipse cx="14" cy="-4" rx="2.3" ry="4.2" transform="rotate(20 14 -4)" fill="#E3B559"/>
+                    <path d="M0,12 Q-2,2 -6,-5" stroke="#C48E2E" stroke-width="1.6" stroke-linecap="round"
+                      fill="none" />
+                    <ellipse cx="-6" cy="-7" rx="2.4" ry="4.5" transform="rotate(-18 -6 -7)" fill="#D9A441" />
+                    <path d="M4,14 Q5,3 4,-6" stroke="#C48E2E" stroke-width="1.6" stroke-linecap="round" fill="none" />
+                    <ellipse cx="4" cy="-8" rx="2.4" ry="4.8" fill="#D9A441" />
+                    <path d="M8,16 Q11,6 14,-2" stroke="#C48E2E" stroke-width="1.6" stroke-linecap="round"
+                      fill="none" />
+                    <ellipse cx="14" cy="-4" rx="2.3" ry="4.2" transform="rotate(20 14 -4)" fill="#E3B559" />
                   </g>
                   <!-- Front-bottom forest-green crop sprouts -->
                   <g transform="translate(292, 314)">
-                    <path d="M0,8 C-5,3 -6,-2 -2,-4 C1,-1 1,4 0,8 Z" fill="#3B7A4B"/>
-                    <path d="M0,8 C5,3 7,-1 3,-3 C0,-1 -1,4 0,8 Z" fill="#1F3B2C"/>
+                    <path d="M0,8 C-5,3 -6,-2 -2,-4 C1,-1 1,4 0,8 Z" fill="#3B7A4B" />
+                    <path d="M0,8 C5,3 7,-1 3,-3 C0,-1 -1,4 0,8 Z" fill="#1F3B2C" />
                   </g>
                   <g transform="translate(216, 272)">
-                    <path d="M0,7 C-4,2 -5,-2 -1,-4 C1,-1 1,3 0,7 Z" fill="#3B7A4B"/>
-                    <path d="M0,7 C4,2 6,-1 2,-3 C0,-1 -1,3 0,7 Z" fill="#1F3B2C"/>
+                    <path d="M0,7 C-4,2 -5,-2 -1,-4 C1,-1 1,3 0,7 Z" fill="#3B7A4B" />
+                    <path d="M0,7 C4,2 6,-1 2,-3 C0,-1 -1,3 0,7 Z" fill="#1F3B2C" />
                   </g>
                   <!-- Back-left golden wheat accent -->
                   <g transform="translate(274, 178)">
-                    <path d="M0,10 Q-2,2 -4,-4" stroke="#C48E2E" stroke-width="1.4" stroke-linecap="round" fill="none"/>
-                    <ellipse cx="-4" cy="-6" rx="2" ry="3.8" transform="rotate(-15 -4 -6)" fill="#D9A441"/>
-                    <path d="M5,12 Q6,3 6,-4" stroke="#C48E2E" stroke-width="1.4" stroke-linecap="round" fill="none"/>
-                    <ellipse cx="6" cy="-6" rx="2" ry="4" fill="#D9A441"/>
+                    <path d="M0,10 Q-2,2 -4,-4" stroke="#C48E2E" stroke-width="1.4" stroke-linecap="round"
+                      fill="none" />
+                    <ellipse cx="-4" cy="-6" rx="2" ry="3.8" transform="rotate(-15 -4 -6)" fill="#D9A441" />
+                    <path d="M5,12 Q6,3 6,-4" stroke="#C48E2E" stroke-width="1.4" stroke-linecap="round" fill="none" />
+                    <ellipse cx="6" cy="-6" rx="2" ry="4" fill="#D9A441" />
                   </g>
                 </g>
 
@@ -369,30 +400,30 @@
                   <!-- Isometric Farm Granary / Storage Shed -->
                   <g transform="translate(432, 168)">
                     <!-- Cream walls -->
-                    <polygon points="0,24 28,40 28,58 0,42" fill="#F6F4EE" stroke="#7A5C3E" stroke-width="1.2"/>
-                    <polygon points="28,40 52,26 52,44 28,58" fill="#E6E0D3" stroke="#7A5C3E" stroke-width="1.2"/>
+                    <polygon points="0,24 28,40 28,58 0,42" fill="#F6F4EE" stroke="#7A5C3E" stroke-width="1.2" />
+                    <polygon points="28,40 52,26 52,44 28,58" fill="#E6E0D3" stroke="#7A5C3E" stroke-width="1.2" />
                     <!-- Granary door -->
-                    <polygon points="10,36 18,41 18,52 10,47" fill="#7A5C3E"/>
+                    <polygon points="10,36 18,41 18,52 10,47" fill="#7A5C3E" />
                     <!-- Terracotta pitched roof -->
-                    <polygon points="26,8 56,24 28,40 -2,24" fill="#C97A4A" stroke="#8C4B27" stroke-width="1.2"/>
-                    <line x1="12" y1="16" x2="41" y2="32" stroke="#A65E34" stroke-width="1" opacity="0.7"/>
+                    <polygon points="26,8 56,24 28,40 -2,24" fill="#C97A4A" stroke="#8C4B27" stroke-width="1.2" />
+                    <line x1="12" y1="16" x2="41" y2="32" stroke="#A65E34" stroke-width="1" opacity="0.7" />
                   </g>
                   <!-- Tiny Angled Solar Irrigation Panel -->
                   <g transform="translate(490, 204)">
-                    <line x1="12" y1="12" x2="12" y2="23" stroke="#5A4129" stroke-width="1.8" stroke-linecap="round"/>
-                    <polygon points="12,0 28,9 14,17 -2,8" fill="#2A6F97" stroke="#1B4D6B" stroke-width="1.2"/>
-                    <line x1="5" y1="4" x2="21" y2="13" stroke="#89C2E3" stroke-width="0.8" opacity="0.85"/>
-                    <line x1="20" y1="4.5" x2="6" y2="12.5" stroke="#89C2E3" stroke-width="0.8" opacity="0.85"/>
+                    <line x1="12" y1="12" x2="12" y2="23" stroke="#5A4129" stroke-width="1.8" stroke-linecap="round" />
+                    <polygon points="12,0 28,9 14,17 -2,8" fill="#2A6F97" stroke="#1B4D6B" stroke-width="1.2" />
+                    <line x1="5" y1="4" x2="21" y2="13" stroke="#89C2E3" stroke-width="0.8" opacity="0.85" />
+                    <line x1="20" y1="4.5" x2="6" y2="12.5" stroke="#89C2E3" stroke-width="0.8" opacity="0.85" />
                   </g>
                   <!-- Rustic Wooden Boundary Fence Posts along Rear Edge -->
                   <g class="iso-fence-posts" stroke="#7A5C3E" stroke-linecap="round">
-                    <line x1="162" y1="241" x2="162" y2="229" stroke-width="2.2"/>
-                    <line x1="210" y1="213" x2="210" y2="201" stroke-width="2.2"/>
-                    <line x1="258" y1="185" x2="258" y2="173" stroke-width="2.2"/>
-                    <line x1="306" y1="158" x2="306" y2="146" stroke-width="2.2"/>
-                    <line x1="355" y1="130" x2="355" y2="118" stroke-width="2.2"/>
-                    <line x1="401" y1="156" x2="401" y2="144" stroke-width="2.2"/>
-                    <polyline points="162,233 355,122 401,148" stroke-width="1.2" fill="none" opacity="0.85"/>
+                    <line x1="162" y1="241" x2="162" y2="229" stroke-width="2.2" />
+                    <line x1="210" y1="213" x2="210" y2="201" stroke-width="2.2" />
+                    <line x1="258" y1="185" x2="258" y2="173" stroke-width="2.2" />
+                    <line x1="306" y1="158" x2="306" y2="146" stroke-width="2.2" />
+                    <line x1="355" y1="130" x2="355" y2="118" stroke-width="2.2" />
+                    <line x1="401" y1="156" x2="401" y2="144" stroke-width="2.2" />
+                    <polyline points="162,233 355,122 401,148" stroke-width="1.2" fill="none" opacity="0.85" />
                   </g>
                 </g>
               </g>
@@ -400,57 +431,83 @@
               <!-- 6 Interactive Glowing Isometric Scheme Blocks -->
               <g id="isoFarmBlocks">
                 <!-- Block 1: PM-KISAN (Income Support) -->
-                <g class="iso-scheme-block active" data-scheme-id="pm-kisan" tabindex="0" role="button" aria-label="PM-KISAN Income Support">
-                  <polygon class="block-top" points="344,162 390,188 348,212 302,186" fill="#FDE6A8" stroke="#C88D22" stroke-width="1.5"/>
-                  <polygon class="block-left" points="302,186 348,212 348,230 302,204" fill="#F6D178" stroke="#C88D22" stroke-width="1.5"/>
-                  <polygon class="block-right" points="348,212 390,188 390,206 348,230" fill="#E5B74F" stroke="#C88D22" stroke-width="1.5"/>
+                <g class="iso-scheme-block active" data-scheme-id="pm-kisan" tabindex="0" role="button"
+                  aria-label="PM-KISAN Income Support">
+                  <polygon class="block-top" points="344,162 390,188 348,212 302,186" fill="#FDE6A8" stroke="#C88D22"
+                    stroke-width="1.5" />
+                  <polygon class="block-left" points="302,186 348,212 348,230 302,204" fill="#F6D178" stroke="#C88D22"
+                    stroke-width="1.5" />
+                  <polygon class="block-right" points="348,212 390,188 390,206 348,230" fill="#E5B74F" stroke="#C88D22"
+                    stroke-width="1.5" />
                   <text class="block-label" x="346" y="191" text-anchor="middle">PM-KISAN</text>
                 </g>
 
                 <!-- Block 2: PMFBY (Crop Insurance) -->
-                <g class="iso-scheme-block" data-scheme-id="pmfby" tabindex="0" role="button" aria-label="PMFBY Crop Insurance">
-                  <polygon class="block-top" points="400,194 446,220 404,244 358,218" fill="#CFE7FD" stroke="#3B82C4" stroke-width="1.5"/>
-                  <polygon class="block-left" points="358,218 404,244 404,262 358,236" fill="#A9D2F9" stroke="#3B82C4" stroke-width="1.5"/>
-                  <polygon class="block-right" points="404,244 446,220 446,238 404,262" fill="#82BCEF" stroke="#3B82C4" stroke-width="1.5"/>
+                <g class="iso-scheme-block" data-scheme-id="pmfby" tabindex="0" role="button"
+                  aria-label="PMFBY Crop Insurance">
+                  <polygon class="block-top" points="400,194 446,220 404,244 358,218" fill="#CFE7FD" stroke="#3B82C4"
+                    stroke-width="1.5" />
+                  <polygon class="block-left" points="358,218 404,244 404,262 358,236" fill="#A9D2F9" stroke="#3B82C4"
+                    stroke-width="1.5" />
+                  <polygon class="block-right" points="404,244 446,220 446,238 404,262" fill="#82BCEF" stroke="#3B82C4"
+                    stroke-width="1.5" />
                   <text class="block-label" x="402" y="223" text-anchor="middle">PMFBY</text>
                 </g>
 
                 <!-- Block 3: PM-KUSUM (Solar & Irrigation) -->
-                <g class="iso-scheme-block" data-scheme-id="pm-kusum" tabindex="0" role="button" aria-label="PM-KUSUM Solar Pump">
-                  <polygon class="block-top" points="292,192 338,218 296,242 250,216" fill="#C7F0D8" stroke="#1E7A48" stroke-width="1.5"/>
-                  <polygon class="block-left" points="250,216 296,242 296,260 250,234" fill="#9CE2BA" stroke="#1E7A48" stroke-width="1.5"/>
-                  <polygon class="block-right" points="296,242 338,218 338,236 296,260" fill="#70CE99" stroke="#1E7A48" stroke-width="1.5"/>
+                <g class="iso-scheme-block" data-scheme-id="pm-kusum" tabindex="0" role="button"
+                  aria-label="PM-KUSUM Solar Pump">
+                  <polygon class="block-top" points="292,192 338,218 296,242 250,216" fill="#C7F0D8" stroke="#1E7A48"
+                    stroke-width="1.5" />
+                  <polygon class="block-left" points="250,216 296,242 296,260 250,234" fill="#9CE2BA" stroke="#1E7A48"
+                    stroke-width="1.5" />
+                  <polygon class="block-right" points="296,242 338,218 338,236 296,260" fill="#70CE99" stroke="#1E7A48"
+                    stroke-width="1.5" />
                   <text class="block-label" x="294" y="221" text-anchor="middle">KUSUM</text>
                 </g>
 
                 <!-- Block 4: KCC (Credit & Finance) -->
-                <g class="iso-scheme-block" data-scheme-id="kcc" tabindex="0" role="button" aria-label="Kisan Credit Card">
-                  <polygon class="block-top" points="348,224 394,250 352,274 306,248" fill="#CCFBF1" stroke="#0F766E" stroke-width="1.5"/>
-                  <polygon class="block-left" points="306,248 352,274 352,292 306,266" fill="#99F6E4" stroke="#0F766E" stroke-width="1.5"/>
-                  <polygon class="block-right" points="352,274 394,250 394,268 352,292" fill="#5EEAD4" stroke="#0F766E" stroke-width="1.5"/>
+                <g class="iso-scheme-block" data-scheme-id="kcc" tabindex="0" role="button"
+                  aria-label="Kisan Credit Card">
+                  <polygon class="block-top" points="348,224 394,250 352,274 306,248" fill="#CCFBF1" stroke="#0F766E"
+                    stroke-width="1.5" />
+                  <polygon class="block-left" points="306,248 352,274 352,292 306,266" fill="#99F6E4" stroke="#0F766E"
+                    stroke-width="1.5" />
+                  <polygon class="block-right" points="352,274 394,250 394,268 352,292" fill="#5EEAD4" stroke="#0F766E"
+                    stroke-width="1.5" />
                   <text class="block-label" x="350" y="253" text-anchor="middle">KCC 4%</text>
                 </g>
 
                 <!-- Block 5: SMAM (Farm Mechanization) -->
-                <g class="iso-scheme-block" data-scheme-id="smam" tabindex="0" role="button" aria-label="SMAM Farm Machinery">
-                  <polygon class="block-top" points="240,222 286,248 244,272 198,246" fill="#E0E7FF" stroke="#4F46E5" stroke-width="1.5"/>
-                  <polygon class="block-left" points="198,246 244,272 244,290 198,264" fill="#C7D2FE" stroke="#4F46E5" stroke-width="1.5"/>
-                  <polygon class="block-right" points="244,272 286,248 286,266 244,290" fill="#A5B4FC" stroke="#4F46E5" stroke-width="1.5"/>
+                <g class="iso-scheme-block" data-scheme-id="smam" tabindex="0" role="button"
+                  aria-label="SMAM Farm Machinery">
+                  <polygon class="block-top" points="240,222 286,248 244,272 198,246" fill="#E0E7FF" stroke="#4F46E5"
+                    stroke-width="1.5" />
+                  <polygon class="block-left" points="198,246 244,272 244,290 198,264" fill="#C7D2FE" stroke="#4F46E5"
+                    stroke-width="1.5" />
+                  <polygon class="block-right" points="244,272 286,248 286,266 244,290" fill="#A5B4FC" stroke="#4F46E5"
+                    stroke-width="1.5" />
                   <text class="block-label" x="242" y="251" text-anchor="middle">SMAM</text>
                 </g>
 
                 <!-- Block 6: PKVY (Organic & Soil) -->
-                <g class="iso-scheme-block" data-scheme-id="pkvy" tabindex="0" role="button" aria-label="PKVY Organic Farming">
-                  <polygon class="block-top" points="296,254 342,280 300,304 254,278" fill="#DCFCE7" stroke="#15803D" stroke-width="1.5"/>
-                  <polygon class="block-left" points="254,278 300,304 300,322 254,296" fill="#BBF7D0" stroke="#15803D" stroke-width="1.5"/>
-                  <polygon class="block-right" points="300,304 342,280 342,298 300,322" fill="#86EFAC" stroke="#15803D" stroke-width="1.5"/>
+                <g class="iso-scheme-block" data-scheme-id="pkvy" tabindex="0" role="button"
+                  aria-label="PKVY Organic Farming">
+                  <polygon class="block-top" points="296,254 342,280 300,304 254,278" fill="#DCFCE7" stroke="#15803D"
+                    stroke-width="1.5" />
+                  <polygon class="block-left" points="254,278 300,304 300,322 254,296" fill="#BBF7D0" stroke="#15803D"
+                    stroke-width="1.5" />
+                  <polygon class="block-right" points="300,304 342,280 342,298 300,322" fill="#86EFAC" stroke="#15803D"
+                    stroke-width="1.5" />
                   <text class="block-label" x="298" y="283" text-anchor="middle">PKVY</text>
                 </g>
               </g>
 
               <!-- Green Dotted Connector Wire from Active Block to Status Card -->
-              <path id="voltConnectorPath" d="M350,185 C395,120 455,155 480,108" stroke="#1E8E4E" stroke-width="2" stroke-dasharray="4 4" stroke-linecap="round" fill="none"/>
-              <circle id="voltConnectorDot" cx="350" cy="185" r="4" fill="#1E8E4E" stroke="#FFFFFF" stroke-width="1.5"/>
+              <path id="voltConnectorPath" d="M350,185 C395,120 455,155 480,108" stroke="#1E8E4E" stroke-width="2"
+                stroke-dasharray="4 4" stroke-linecap="round" fill="none" />
+              <circle id="voltConnectorDot" cx="350" cy="185" r="4" fill="#1E8E4E" stroke="#FFFFFF"
+                stroke-width="1.5" />
             </svg>
 
             <div class="volt-click-hint" data-i18n="clickBlockHint">
@@ -468,32 +525,37 @@
         <div class="section-header">
           <span class="section-eyebrow" data-i18n="howItWorksEyebrow">A Guided Experience</span>
           <h2 class="section-title" data-i18n="howItWorksTitle">How KrishiSetu Solves the Welfare Gap</h2>
-          <p class="section-desc" data-i18n="howItWorksDesc">Government portals provide raw notifications; we provide complete, step-by-step application guidance from document readiness to sanction.</p>
+          <p class="section-desc" data-i18n="howItWorksDesc">Government portals provide raw notifications; we provide
+            complete, step-by-step application guidance from document readiness to sanction.</p>
         </div>
 
         <div class="steps-grid">
           <div class="step-card">
             <div class="step-number">1</div>
             <h4 data-i18n="step1Title">Centralized Discovery</h4>
-            <p data-i18n="step1Desc">Browse 36+ verified central, state, and NGO welfare programs categorized by benefit type, subsidy %, and deadline.</p>
+            <p data-i18n="step1Desc">Browse 36+ verified central, state, and NGO welfare programs categorized by benefit
+              type, subsidy %, and deadline.</p>
           </div>
 
           <div class="step-card">
             <div class="step-number">2</div>
             <h4 data-i18n="step2Title">Instant Eligibility</h4>
-            <p data-i18n="step2Desc">Answer a short 4-step wizard to see which schemes you legally qualify for with transparent match criteria.</p>
+            <p data-i18n="step2Desc">Answer a short 4-step wizard to see which schemes you legally qualify for with
+              transparent match criteria.</p>
           </div>
 
           <div class="step-card">
             <div class="step-number">3</div>
             <h4 data-i18n="step3Title">Step-by-Step Guidance</h4>
-            <p data-i18n="step3Desc">Get printable document checklists, detailed procedure timelines, and local office contact points before applying.</p>
+            <p data-i18n="step3Desc">Get printable document checklists, detailed procedure timelines, and local office
+              contact points before applying.</p>
           </div>
 
           <div class="step-card">
             <div class="step-number">4</div>
             <h4 data-i18n="step4Title">Official Hand-Off &amp; Track</h4>
-            <p data-i18n="step4Desc">Apply directly on the authentic government portal and monitor your self-reported milestone progress on your Dashboard.</p>
+            <p data-i18n="step4Desc">Apply directly on the authentic government portal and monitor your self-reported
+              milestone progress on your Dashboard.</p>
           </div>
         </div>
       </section>
@@ -505,57 +567,93 @@
         <div class="section-header" style="text-align: center; margin-bottom: 40px;">
           <span class="section-eyebrow" data-i18n="capabilitiesEyebrow">Platform Capabilities</span>
           <h2 class="section-title" data-i18n="capabilitiesTitle">Everything a Farmer Needs to Secure Benefits</h2>
-          <p class="section-desc" data-i18n="capabilitiesDesc">From checking your legal qualification to side-by-side comparison, tracking milestone status, and finding district help centers.</p>
+          <p class="section-desc" data-i18n="capabilitiesDesc">From checking your legal qualification to side-by-side
+            comparison, tracking milestone status, and finding district help centers.</p>
         </div>
 
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px;">
-          
+
           <!-- Card 1: Eligibility Checker -->
-          <div style="background: var(--color-surface); border: 1px solid var(--color-surface-border); border-radius: var(--radius-lg); padding: 28px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: var(--shadow-sm); transition: transform 0.2s ease, box-shadow 0.2s ease;" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='var(--shadow-md)';" onmouseout="this.style.transform='none'; this.style.boxShadow='var(--shadow-sm)';">
+          <div
+            style="background: var(--color-surface); border: 1px solid var(--color-surface-border); border-radius: var(--radius-lg); padding: 28px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: var(--shadow-sm); transition: transform 0.2s ease, box-shadow 0.2s ease;"
+            onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='var(--shadow-md)';"
+            onmouseout="this.style.transform='none'; this.style.boxShadow='var(--shadow-sm)';">
             <div>
-              <div style="width: 48px; height: 48px; border-radius: var(--radius-md); background: #EAF7EE; color: #1E6B38; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; margin-bottom: 16px;">
+              <div
+                style="width: 48px; height: 48px; border-radius: var(--radius-md); background: #EAF7EE; color: #1E6B38; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; margin-bottom: 16px;">
                 ✅
               </div>
-              <h3 style="font-family: var(--font-serif); font-size: 1.25rem; color: var(--color-primary); margin-bottom: 8px;" data-i18n="cap1Title">Eligibility Checker</h3>
-              <p style="font-size: 0.875rem; color: var(--color-ink-muted); line-height: 1.6; margin-bottom: 20px;" data-i18n="cap1Desc">Answer 4 quick questions regarding your state, land holding, crops, and social category to find your 100% matching schemes.</p>
+              <h3
+                style="font-family: var(--font-serif); font-size: 1.25rem; color: var(--color-primary); margin-bottom: 8px;"
+                data-i18n="cap1Title">Eligibility Checker</h3>
+              <p style="font-size: 0.875rem; color: var(--color-ink-muted); line-height: 1.6; margin-bottom: 20px;"
+                data-i18n="cap1Desc">Answer 4 quick questions regarding your state, land holding, crops, and social
+                category to find your 100% matching schemes.</p>
             </div>
-            <a href="eligibility.html" class="btn-primary" style="text-align: center;" data-i18n="cap1Btn">Launch Assessment →</a>
+            <a href="eligibility.html" class="btn-primary" style="text-align: center;" data-i18n="cap1Btn">Launch
+              Assessment →</a>
           </div>
 
           <!-- Card 2: Compare Schemes -->
-          <div style="background: var(--color-surface); border: 1px solid var(--color-surface-border); border-radius: var(--radius-lg); padding: 28px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: var(--shadow-sm); transition: transform 0.2s ease, box-shadow 0.2s ease;" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='var(--shadow-md)';" onmouseout="this.style.transform='none'; this.style.boxShadow='var(--shadow-sm)';">
+          <div
+            style="background: var(--color-surface); border: 1px solid var(--color-surface-border); border-radius: var(--radius-lg); padding: 28px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: var(--shadow-sm); transition: transform 0.2s ease, box-shadow 0.2s ease;"
+            onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='var(--shadow-md)';"
+            onmouseout="this.style.transform='none'; this.style.boxShadow='var(--shadow-sm)';">
             <div>
-              <div style="width: 48px; height: 48px; border-radius: var(--radius-md); background: var(--color-accent-light); color: #8C6100; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; margin-bottom: 16px;">
+              <div
+                style="width: 48px; height: 48px; border-radius: var(--radius-md); background: var(--color-accent-light); color: #8C6100; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; margin-bottom: 16px;">
                 ⚖️
               </div>
-              <h3 style="font-family: var(--font-serif); font-size: 1.25rem; color: var(--color-primary); margin-bottom: 8px;" data-i18n="cap2Title">Scheme Comparison</h3>
-              <p style="font-size: 0.875rem; color: var(--color-ink-muted); line-height: 1.6; margin-bottom: 20px;" data-i18n="cap2Desc">Compare up to 3 schemes side-by-side across subsidies, land limits, paperwork requirements, and timelines.</p>
+              <h3
+                style="font-family: var(--font-serif); font-size: 1.25rem; color: var(--color-primary); margin-bottom: 8px;"
+                data-i18n="cap2Title">Scheme Comparison</h3>
+              <p style="font-size: 0.875rem; color: var(--color-ink-muted); line-height: 1.6; margin-bottom: 20px;"
+                data-i18n="cap2Desc">Compare up to 3 schemes side-by-side across subsidies, land limits, paperwork
+                requirements, and timelines.</p>
             </div>
             <a href="compare.html" class="btn-outline cap-compare-btn" data-i18n="cap2Btn">Compare Matrix →</a>
           </div>
 
           <!-- Card 3: Dashboard & Progress Kanban -->
-          <div style="background: var(--color-surface); border: 1px solid var(--color-surface-border); border-radius: var(--radius-lg); padding: 28px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: var(--shadow-sm); transition: transform 0.2s ease, box-shadow 0.2s ease;" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='var(--shadow-md)';" onmouseout="this.style.transform='none'; this.style.boxShadow='var(--shadow-sm)';">
+          <div
+            style="background: var(--color-surface); border: 1px solid var(--color-surface-border); border-radius: var(--radius-lg); padding: 28px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: var(--shadow-sm); transition: transform 0.2s ease, box-shadow 0.2s ease;"
+            onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='var(--shadow-md)';"
+            onmouseout="this.style.transform='none'; this.style.boxShadow='var(--shadow-sm)';">
             <div>
-              <div style="width: 48px; height: 48px; border-radius: var(--radius-md); background: #EEF2FF; color: #3730A3; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; margin-bottom: 16px;">
+              <div
+                style="width: 48px; height: 48px; border-radius: var(--radius-md); background: #EEF2FF; color: #3730A3; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; margin-bottom: 16px;">
                 📊
               </div>
-              <h3 style="font-family: var(--font-serif); font-size: 1.25rem; color: var(--color-primary); margin-bottom: 8px;" data-i18n="cap3Title">Application Pipeline</h3>
-              <p style="font-size: 0.875rem; color: var(--color-ink-muted); line-height: 1.6; margin-bottom: 20px;" data-i18n="cap3Desc">Track your bookmarked schemes across 4 Kanban milestones: Not Started, Docs Pending, Applied, and Sanctioned.</p>
+              <h3
+                style="font-family: var(--font-serif); font-size: 1.25rem; color: var(--color-primary); margin-bottom: 8px;"
+                data-i18n="cap3Title">Application Pipeline</h3>
+              <p style="font-size: 0.875rem; color: var(--color-ink-muted); line-height: 1.6; margin-bottom: 20px;"
+                data-i18n="cap3Desc">Track your bookmarked schemes across 4 Kanban milestones: Not Started, Docs
+                Pending, Applied, and Sanctioned.</p>
             </div>
-            <a href="dashboard.html" class="btn-outline" style="text-align: center;" data-i18n="cap3Btn">View My Dashboard →</a>
+            <a href="dashboard.html" class="btn-outline" style="text-align: center;" data-i18n="cap3Btn">View My
+              Dashboard →</a>
           </div>
 
           <!-- Card 4: KVK & CSC Locator -->
-          <div style="background: var(--color-surface); border: 1px solid var(--color-surface-border); border-radius: var(--radius-lg); padding: 28px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: var(--shadow-sm); transition: transform 0.2s ease, box-shadow 0.2s ease;" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='var(--shadow-md)';" onmouseout="this.style.transform='none'; this.style.boxShadow='var(--shadow-sm)';">
+          <div
+            style="background: var(--color-surface); border: 1px solid var(--color-surface-border); border-radius: var(--radius-lg); padding: 28px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: var(--shadow-sm); transition: transform 0.2s ease, box-shadow 0.2s ease;"
+            onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='var(--shadow-md)';"
+            onmouseout="this.style.transform='none'; this.style.boxShadow='var(--shadow-sm)';">
             <div>
-              <div style="width: 48px; height: 48px; border-radius: var(--radius-md); background: #FFF7ED; color: #9A3412; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; margin-bottom: 16px;">
+              <div
+                style="width: 48px; height: 48px; border-radius: var(--radius-md); background: #FFF7ED; color: #9A3412; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; margin-bottom: 16px;">
                 📍
               </div>
-              <h3 style="font-family: var(--font-serif); font-size: 1.25rem; color: var(--color-primary); margin-bottom: 8px;" data-i18n="cap4Title">KVK &amp; CSC Directory</h3>
-              <p style="font-size: 0.875rem; color: var(--color-ink-muted); line-height: 1.6; margin-bottom: 20px;" data-i18n="cap4Desc">Find verified district Krishi Vigyan Kendras and Digital Seva CSC centers with instant Google Search and Maps directions.</p>
+              <h3
+                style="font-family: var(--font-serif); font-size: 1.25rem; color: var(--color-primary); margin-bottom: 8px;"
+                data-i18n="cap4Title">KVK &amp; CSC Directory</h3>
+              <p style="font-size: 0.875rem; color: var(--color-ink-muted); line-height: 1.6; margin-bottom: 20px;"
+                data-i18n="cap4Desc">Find verified district Krishi Vigyan Kendras and Digital Seva CSC centers with
+                instant Google Search and Maps directions.</p>
             </div>
-            <a href="locator.html" class="btn-outline" style="text-align: center;" data-i18n="cap4Btn">Find Nearest Center →</a>
+            <a href="locator.html" class="btn-outline" style="text-align: center;" data-i18n="cap4Btn">Find Nearest
+              Center →</a>
           </div>
 
         </div>
@@ -564,11 +662,13 @@
         <div class="loan-home-callout">
           <div style="flex: 1; min-width: 260px;">
             <span class="section-eyebrow">Agricultural Credit &amp; Loans</span>
-            <h3 style="font-family: var(--font-serif); font-size: 1.4rem; color: var(--color-primary); margin: 4px 0 8px;">
+            <h3
+              style="font-family: var(--font-serif); font-size: 1.4rem; color: var(--color-primary); margin: 4px 0 8px;">
               🏦 Explore 17+ Subsidized Farmer &amp; Agri Loans
             </h3>
             <p style="font-size: 0.9rem; color: var(--color-ink-muted); margin: 0;">
-              Compare KCC 4% crop loans, AIF 3% interest subvention, PMFME 35% subsidy, MUDRA up to ₹20 Lakh, and collateral-free JLG credit.
+              Compare KCC 4% crop loans, AIF 3% interest subvention, PMFME 35% subsidy, MUDRA up to ₹20 Lakh, and
+              collateral-free JLG credit.
             </p>
           </div>
           <div style="display: flex; gap: 12px; flex-wrap: wrap;">
@@ -585,8 +685,10 @@
         <div class="footer-container">
           <div class="footer-brand">
             <h2>KrishiSetu (कृषि सेतु)</h2>
-            <p data-i18n="footerBrandDesc">A centralized digital bridge helping Indian farmers navigate agricultural welfare schemes with clarity, step-by-step guidance, and grounded AI assistance.</p>
-            <p style="margin-top: 14px; font-size: 0.775rem; color: #8EAE9D;" data-i18n="footerProject">Academic PBL Engineering Project · Designed &amp; Developed for Indian Farmers.</p>
+            <p data-i18n="footerBrandDesc">A centralized digital bridge helping Indian farmers navigate agricultural
+              welfare schemes with clarity, step-by-step guidance, and grounded AI assistance.</p>
+            <p style="margin-top: 14px; font-size: 0.775rem; color: #8EAE9D;" data-i18n="footerProject">Academic PBL
+              Engineering Project · Designed &amp; Developed for Indian Farmers.</p>
           </div>
 
           <div class="footer-col">
@@ -595,7 +697,8 @@
               <li><a href="https://pmkisan.gov.in" target="_blank" rel="noopener noreferrer">PM-KISAN Portal</a></li>
               <li><a href="https://pmfby.gov.in" target="_blank" rel="noopener noreferrer">PMFBY Crop Insurance</a></li>
               <li><a href="https://enam.gov.in" target="_blank" rel="noopener noreferrer">e-NAM National Market</a></li>
-              <li><a href="https://pmkusum.mnre.gov.in" target="_blank" rel="noopener noreferrer">PM-KUSUM Solar</a></li>
+              <li><a href="https://pmkusum.mnre.gov.in" target="_blank" rel="noopener noreferrer">PM-KUSUM Solar</a>
+              </li>
             </ul>
           </div>
 
@@ -613,9 +716,12 @@
           <div class="footer-col">
             <h4 data-i18n="footerSources">Official Sources</h4>
             <ul class="footer-links">
-              <li><a href="https://agriwelfare.gov.in" target="_blank" rel="noopener noreferrer">Ministry of Agriculture</a></li>
-              <li><a href="https://pib.gov.in" target="_blank" rel="noopener noreferrer">Press Information Bureau</a></li>
-              <li><a href="https://igod.gov.in" target="_blank" rel="noopener noreferrer">India Gov Directory (iGOD)</a></li>
+              <li><a href="https://agriwelfare.gov.in" target="_blank" rel="noopener noreferrer">Ministry of
+                  Agriculture</a></li>
+              <li><a href="https://pib.gov.in" target="_blank" rel="noopener noreferrer">Press Information Bureau</a>
+              </li>
+              <li><a href="https://igod.gov.in" target="_blank" rel="noopener noreferrer">India Gov Directory (iGOD)</a>
+              </li>
               <li><a href="https://icar.org.in" target="_blank" rel="noopener noreferrer">ICAR / KVK Portal</a></li>
             </ul>
           </div>
@@ -623,14 +729,18 @@
 
         <div class="footer-bottom">
           <div>
-            <span data-i18n="footerCopyright">© 2026 KrishiSetu Platform. All scheme data verified against official PIB and Ministry of Agriculture releases.</span>
+            <span data-i18n="footerCopyright">© 2026 KrishiSetu Platform. All scheme data verified against official PIB
+              and Ministry of Agriculture releases.</span>
           </div>
           <div>
-            <span data-i18n="footerTagline">Direct Hand-Off to Official Portals · Zero Middlemen · Accessible in English &amp; हिन्दी</span>
+            <span data-i18n="footerTagline">Direct Hand-Off to Official Portals · Zero Middlemen · Accessible in English
+              &amp; हिन्दी</span>
           </div>
         </div>
         <div class="footer-academic-notice">
-          <strong>Disclaimer:</strong> KrishiSetu is an independent academic student PBL directory and is <strong>not</strong> an official Government of India or bank website. All final applications occur directly on official <code>.gov.in</code> and bank portals.
+          <strong>Disclaimer:</strong> KrishiSetu is an independent academic student PBL directory and is
+          <strong>not</strong> an official Government of India or bank website. All final applications occur directly on
+          official <code>.gov.in</code> and bank portals.
         </div>
       </footer>
 
@@ -645,7 +755,8 @@
       <div class="modal-header">
         <div>
           <span class="scheme-code-badge" id="modalSchemeCode">PMK-001</span>
-          <h3 style="font-family: var(--font-serif); font-size: 1.45rem; color: var(--color-primary); margin-top: 6px;" id="modalSchemeTitle">
+          <h3 style="font-family: var(--font-serif); font-size: 1.45rem; color: var(--color-primary); margin-top: 6px;"
+            id="modalSchemeTitle">
             Scheme Title
           </h3>
           <div style="font-size: 0.8125rem; color: var(--color-secondary); font-weight: 600;" id="modalSchemeAuthority">
@@ -656,7 +767,7 @@
       </div>
 
       <div class="modal-body">
-        
+
         <!-- Overview & Subsidy Highlight Box -->
         <div>
           <p style="font-size: 1rem; color: var(--color-ink-muted); margin-bottom: 14px;" id="modalSchemeTagline">
@@ -686,8 +797,10 @@
         <!-- Required Documents Checklist (Checkable & Printable) -->
         <div>
           <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
-            <h4 class="detail-section-title" style="margin-bottom: 0; border: none;" data-i18n="modalDocsTitle">📋 Required Documents Checklist</h4>
-            <button class="btn-outline" id="modalPrintChecklistBtn" style="font-size: 0.775rem; padding: 5px 12px;" data-i18n="modalPrintBtn">🖨️ Print / Download Checklist</button>
+            <h4 class="detail-section-title" style="margin-bottom: 0; border: none;" data-i18n="modalDocsTitle">📋
+              Required Documents Checklist</h4>
+            <button class="btn-outline" id="modalPrintChecklistBtn" style="font-size: 0.775rem; padding: 5px 12px;"
+              data-i18n="modalPrintBtn">🖨️ Print / Download Checklist</button>
           </div>
           <div class="documents-checklist" id="modalDocumentsList"></div>
         </div>
@@ -711,15 +824,20 @@
               Verified: September 2026
             </span>
             <button class="tts-btn" id="modalTtsBtn">🔊 <span data-i18n="readAloud">Read Scheme Aloud</span></button>
-            <button class="btn-outline" id="modalSaveBtn" style="font-size: 0.8125rem; padding: 7px 14px;" data-i18n="modalSaveBtn">🤍 Save Scheme</button>
+            <button class="btn-outline" id="modalSaveBtn" style="font-size: 0.8125rem; padding: 7px 14px;"
+              data-i18n="modalSaveBtn">🤍 Save Scheme</button>
           </div>
 
           <div id="modalApplyBtnContainer" style="margin-bottom: 12px;"></div>
 
           <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-            <a href="#" target="_blank" rel="noopener noreferrer" class="btn-outline" id="modalProofDocLink" style="font-size: 0.8125rem; padding: 8px 14px; display: inline-flex; align-items: center; gap: 6px; border-color: var(--color-primary); color: var(--color-primary); font-weight: 600;">📄 <span data-i18n="modalProofDocBtn">Proof Guidelines ↗</span></a>
-            <button class="btn-outline" id="modalAskAiBtn" style="font-size: 0.8125rem; padding: 8px 14px;" data-i18n="modalAskAiBtn">🤖 Ask AI Assistant</button>
-            <a href="https://agriwelfare.gov.in" target="_blank" rel="noopener noreferrer" class="btn-primary" id="modalOfficialLink" data-i18n="applyOfficial">Apply on Official Portal ↗</a>
+            <a href="#" target="_blank" rel="noopener noreferrer" class="btn-outline" id="modalProofDocLink"
+              style="font-size: 0.8125rem; padding: 8px 14px; display: inline-flex; align-items: center; gap: 6px; border-color: var(--color-primary); color: var(--color-primary); font-weight: 600;">📄
+              <span data-i18n="modalProofDocBtn">Proof Guidelines ↗</span></a>
+            <button class="btn-outline" id="modalAskAiBtn" style="font-size: 0.8125rem; padding: 8px 14px;"
+              data-i18n="modalAskAiBtn">🤖 Ask AI Assistant</button>
+            <a href="https://agriwelfare.gov.in" target="_blank" rel="noopener noreferrer" class="btn-primary"
+              id="modalOfficialLink" data-i18n="applyOfficial">Apply on Official Portal ↗</a>
           </div>
         </div>
 
@@ -772,16 +890,20 @@
       <!-- Quick Suggestion Chips -->
       <div style="padding: 8px 14px; background: #FAF8F2; border-top: 1px solid var(--color-surface-border);">
         <div class="ai-quick-chips">
-          <button class="ai-chip" data-query="PM-KISAN eligibility and documents" data-i18n="aiChipPmkisan">PM-KISAN Documents?</button>
+          <button class="ai-chip" data-query="PM-KISAN eligibility and documents" data-i18n="aiChipPmkisan">PM-KISAN
+            Documents?</button>
           <button class="ai-chip" data-query="KCC loan interest rate" data-i18n="aiChipKcc">KCC 4% Interest?</button>
-          <button class="ai-chip" data-query="Solar pump subsidy in PM-KUSUM" data-i18n="aiChipSolar">Solar Pump Subsidy?</button>
-          <button class="ai-chip" data-query="Check my saved schemes progress" data-i18n="aiChipSaved">My Saved Schemes</button>
+          <button class="ai-chip" data-query="Solar pump subsidy in PM-KUSUM" data-i18n="aiChipSolar">Solar Pump
+            Subsidy?</button>
+          <button class="ai-chip" data-query="Check my saved schemes progress" data-i18n="aiChipSaved">My Saved
+            Schemes</button>
         </div>
       </div>
 
       <!-- Input Bar -->
       <div class="ai-input-bar">
-        <input type="text" class="ai-input" id="aiInputField" placeholder="Ask about any scheme, documents, steps..." autocomplete="off" data-i18n-placeholder="aiPlaceholder">
+        <input type="text" class="ai-input" id="aiInputField" placeholder="Ask about any scheme, documents, steps..."
+          autocomplete="off" data-i18n-placeholder="aiPlaceholder">
         <button class="ai-send-btn" id="aiSendBtn" title="Send message">➤</button>
       </div>
     </div>
@@ -796,4 +918,5 @@
   <script src="js/loans-app.js"></script>
   <script src="js/ai-assistant.js"></script>
 </body>
+
 </html>

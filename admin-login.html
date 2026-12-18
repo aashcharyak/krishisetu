@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Official Admin Sign In — KrishiSetu (कृषि सेतु)</title>
+  <meta name="description" content="Official Administrator login for KrishiSetu to manage agricultural schemes, loans, user roles, and portal configuration.">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛡️</text></svg>">
+</head>
+<body>
+
+  <!-- Top Information Bar -->
+  <header class="top-bar">
+    <div class="top-bar-left">
+      <span data-i18n="topBarTitle">KrishiSetu — Independent Academic PBL Project · Farmer Scheme &amp; Loan Guidance Directory (Not an Official Government Portal)</span>
+    </div>
+    <div class="top-bar-right">
+      <span>Official Admin Portal · December 2026</span>
+      <button class="lang-toggle-btn" id="langToggleBtn" onclick="toggleLanguage()" title="Switch Language / भाषा बदलें">
+        <span>🌐 English</span>
+        <span class="lang-active-tag">EN</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Sticky Navigation Bar -->
+  <nav class="top-nav" id="topNav">
+    <div class="nav-brand">
+      <a href="index.html" style="display:flex; align-items:center; gap:12px; text-decoration:none;">
+        <div class="brand-emblem">🌾</div>
+        <div class="brand-text">
+          <h1 data-i18n="appTitle">KrishiSetu</h1>
+        </div>
+      </a>
+    </div>
+
+    <div class="nav-actions">
+      <a href="login.html" class="btn-outline">
+        <span>👤 Farmer Login</span>
+      </a>
+      <a href="index.html" class="btn-outline">
+        <span>← Back to Home</span>
+      </a>
+    </div>
+  </nav>
+
+  <!-- Admin Login Main Container -->
+  <main class="auth-page-wrapper admin-auth-bg">
+    <div class="auth-card admin-auth-card">
+      <div class="admin-role-pill">🛡️ RESTRICTED OFFICIAL ACCESS · ROLE: ADMIN</div>
+      <div class="auth-logo">🛡️</div>
+      <h2 class="auth-title">Official Admin Sign In</h2>
+      <p class="auth-subtitle">Sign in with your administrator credentials to manage schemes, loans, user privileges, and portal settings.</p>
+
+      <div class="academic-disclaimer-banner" role="note">
+        <strong>Independent Student PBL Project (Demo Official Portal):</strong> KrishiSetu is an academic directory prototype, not an official Government of India portal. Standard farmer accounts cannot access this portal.
+      </div>
+
+      <div class="auth-error-msg" id="adminErrorMsg" role="alert"></div>
+      <div class="auth-success-msg" id="adminSuccessMsg" role="status"></div>
+
+      <form id="adminLoginForm" autocomplete="on">
+        <div class="auth-input-group">
+          <label for="adminLoginInput">Official Email or Mobile / आधिकारिक ईमेल या मोबाइल</label>
+          <input type="text" id="adminLoginInput" placeholder="e.g. admin@krishisetu.in" required autocomplete="username">
+        </div>
+
+        <div class="auth-input-group">
+          <label for="adminPasswordInput">Official Password / पासवर्ड</label>
+          <input type="password" id="adminPasswordInput" placeholder="Enter administrator password" required autocomplete="current-password">
+          <button type="button" class="password-toggle-btn" id="toggleAdminPasswordBtn" title="Show / Hide Password">👁️</button>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; font-size: 0.8125rem;">
+          <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; color: var(--color-ink-muted);">
+            <input type="checkbox" id="adminRememberCheckbox">
+            <span>Keep Official Session (7 days)</span>
+          </label>
+          <a href="login.html" style="color: var(--color-primary); font-weight: 500;">Farmer Login?</a>
+        </div>
+
+        <button type="submit" class="auth-submit-btn admin-submit-btn" id="adminLoginBtn">
+          Sign In to Admin Portal →
+        </button>
+      </form>
+
+      <div class="admin-demo-box">
+        <div class="admin-demo-box-header">
+          <strong>🔑 Demo Official Credentials (PBL Evaluation)</strong>
+          <button type="button" class="btn-fill-demo" id="fillDemoAdminBtn">Fill Credentials</button>
+        </div>
+        <div class="admin-demo-creds">
+          <span>Email: <code>admin@krishisetu.in</code> (or <code>9876543210</code>)</span>
+          <span>Password: <code>Admin@KrishiSetu2026!</code></span>
+        </div>
+      </div>
+
+      <div class="admin-privileges-preview">
+        <strong>Granted Official Privileges:</strong>
+        <ul>
+          <li>Full CRUD on Agricultural Schemes &amp; Loans catalogs</li>
+          <li>Publish, archive, or update official links &amp; subsidy terms</li>
+          <li>User governance: promote/demote roles &amp; suspend accounts</li>
+          <li>Site-wide announcements, verification dates &amp; audit logs</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+
+  <!-- Scripts -->
+  <script src="js/schemes-data.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+
+  <script>
+    // If already signed in as ADMIN, go straight to admin.html
+    document.addEventListener('DOMContentLoaded', () => {
+      if (typeof KrishiApi !== 'undefined' && KrishiApi.isAdmin()) {
+        window.location.href = 'admin.html';
+      }
+    });
+
+    const toggleBtn = document.getElementById('toggleAdminPasswordBtn');
+    const pwdInput = document.getElementById('adminPasswordInput');
+    if (toggleBtn && pwdInput) {
+      toggleBtn.addEventListener('click', () => {
+        const type = pwdInput.getAttribute('type') === 'password' ? 'text' : 'password';
+        pwdInput.setAttribute('type', type);
+        toggleBtn.textContent = type === 'password' ? '👁️' : '🙈';
+      });
+    }
+
+    const fillDemoBtn = document.getElementById('fillDemoAdminBtn');
+    if (fillDemoBtn) {
+      fillDemoBtn.addEventListener('click', () => {
+        document.getElementById('adminLoginInput').value = 'admin@krishisetu.in';
+        document.getElementById('adminPasswordInput').value = 'Admin@KrishiSetu2026!';
+      });
+    }
+
+    const form = document.getElementById('adminLoginForm');
+    const errEl = document.getElementById('adminErrorMsg');
+    const okEl = document.getElementById('adminSuccessMsg');
+    const submitBtn = document.getElementById('adminLoginBtn');
+
+    if (form) {
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        errEl.classList.remove('visible');
+        errEl.textContent = '';
+        okEl.classList.remove('visible');
+        okEl.textContent = '';
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Verifying Official Credentials...';
+
+        const login = document.getElementById('adminLoginInput').value.trim();
+        const password = document.getElementById('adminPasswordInput').value;
+        const rememberMe = document.getElementById('adminRememberCheckbox').checked;
+
+        try {
+          const res = await KrishiApi.adminLogin(login, password, rememberMe);
+          if (res && res.success) {
+            okEl.textContent = 'Official access verified! Opening Admin Control Panel...';
+            okEl.classList.add('visible');
+            setTimeout(() => {
+              window.location.href = 'admin.html';
+            }, 450);
+          } else {
+            errEl.textContent = (res && res.error && res.error.message) || 'Access denied. Please verify your official credentials.';
+            errEl.classList.add('visible');
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Sign In to Admin Portal →';
+          }
+        } catch (err) {
+          errEl.textContent = 'Unable to reach authentication service. Please try again.';
+          errEl.classList.add('visible');
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Sign In to Admin Portal →';
+        }
+      });
+    }
+  </script>
+</body>
+</html>

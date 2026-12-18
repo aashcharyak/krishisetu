@@ -16,7 +16,11 @@ const KrishiConfig = {
   savedSchemesKey: 'krishi_saved_schemes',
   progressKey: 'krishi_app_progress',
   chatSessionKey: 'krishi_chat_session_id',
-  chatHistoryKey: 'krishi_ai_chat_history'
+  chatHistoryKey: 'krishi_ai_chat_history',
+  adminSchemeOverridesKey: 'krishi_admin_scheme_overrides',
+  adminLoanOverridesKey: 'krishi_admin_loan_overrides',
+  adminSiteSettingsKey: 'krishi_admin_site_settings',
+  adminAuditLogKey: 'krishi_admin_audit_log'
 };
 
 if (typeof window !== 'undefined') {

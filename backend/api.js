@@ -404,6 +404,55 @@ function formatScheme(s) {
   };
 }
 
+const SITE_SETTINGS_PATH = path.join(__dirname, 'db', 'site-settings.json');
+function readSiteSettings() {
+  const defaults = {
+    announcementText: '',
+    announcementType: 'info',
+    verifiedLabel: 'Directory Data · Updated December 2026',
+    helplinePhone: '1800-180-1551',
+    helplineEmail: 'support@krishisetu.in'
+  };
+  try {
+    if (fs.existsSync(SITE_SETTINGS_PATH)) {
+      const parsed = JSON.parse(fs.readFileSync(SITE_SETTINGS_PATH, 'utf8'));
+      return { ...defaults, ...(parsed || {}) };
+    }
+  } catch (e) {}
+  return defaults;
+}
+
+function writeSiteSettings(nextSettings) {
+  const current = readSiteSettings();
+  const merged = { ...current, ...(nextSettings || {}), updatedAt: new Date().toISOString() };
+  fs.mkdirSync(path.dirname(SITE_SETTINGS_PATH), { recursive: true });
+  fs.writeFileSync(SITE_SETTINGS_PATH, JSON.stringify(merged, null, 2), 'utf8');
+  return merged;
+}
+
+async function requireAdmin(req, res, p) {
+  const decoded = authenticateToken(req);
+  if (!decoded) {
+    sendJson(res, 401, { success: false, error: { message: 'Official authentication required. Please sign in.' } });
+    return null;
+  }
+  const [rows] = await p.query('SELECT id, full_name, email, mobile, role, is_active FROM users WHERE id = ? LIMIT 1;', [decoded.id]);
+  if (!rows.length) {
+    sendJson(res, 401, { success: false, error: { message: 'Admin account not found.' } });
+    return null;
+  }
+  const adminUser = rows[0];
+  if (!adminUser.is_active) {
+    sendJson(res, 403, { success: false, error: { message: 'This account has been suspended.' } });
+    return null;
+  }
+  if (adminUser.role !== 'ADMIN') {
+    sendJson(res, 403, { success: false, error: { message: 'Access denied: Official / Admin privileges required.' } });
+    return null;
+  }
+  return adminUser;
+}
+
 // Main API Handler router
 async function handleApiRequest(req, res, pathname, queryParams) {
   if (req.method === 'OPTIONS') {
@@ -649,6 +698,14 @@ async function handleApiRequest(req, res, pathname, queryParams) {
       }
 
       const user = users[0];
+      if (!user.is_active) {
+        await logAuthEvent(p, user.id, 'LOGIN_SUSPENDED', req);
+        sendJson(res, 403, {
+          success: false,
+          error: { message: 'This account has been suspended by an administrator.' }
+        });
+        return true;
+      }
       const validPass = await bcrypt.compare(rawPassword, user.password_hash);
       if (!validPass) {
         await logAuthEvent(p, user.id, 'LOGIN_FAIL', req);
@@ -1175,6 +1232,427 @@ async function handleApiRequest(req, res, pathname, queryParams) {
 
       const [rows] = await p.query(sql, params);
       sendJson(res, 200, { success: true, data: rows });
+      return true;
+    }
+
+    // ---------------------------------------------------------
+    // 21. Public Site Settings: GET /api/settings/public
+    // ---------------------------------------------------------
+    if (pathname === '/api/settings/public' && req.method === 'GET') {
+      sendJson(res, 200, { success: true, data: readSiteSettings() });
+      return true;
+    }
+
+    // ---------------------------------------------------------
+    // 22. Admin Login: POST /api/admin/login
+    // ---------------------------------------------------------
+    if (pathname === '/api/admin/login' && req.method === 'POST') {
+      const body = await parseBody(req);
+      const login = (body.login || body.email || body.mobile || '').trim();
+      const rawPassword = body.password || '';
+
+      if (!login || !rawPassword) {
+        sendJson(res, 400, {
+          success: false,
+          error: { message: 'Please provide your official email/mobile and password.' }
+        });
+        return true;
+      }
+
+      const [users] = await p.query(
+        'SELECT * FROM users WHERE email = ? OR mobile = ? LIMIT 1;',
+        [login.toLowerCase(), login]
+      );
+
+      if (!users.length) {
+        sendJson(res, 401, {
+          success: false,
+          error: { message: 'Invalid official credentials.' }
+        });
+        return true;
+      }
+
+      const user = users[0];
+      if (!user.is_active) {
+        await logAuthEvent(p, user.id, 'ADMIN_LOGIN_SUSPENDED', req);
+        sendJson(res, 403, {
+          success: false,
+          error: { message: 'This official account is suspended.' }
+        });
+        return true;
+      }
+
+      const validPass = await bcrypt.compare(rawPassword, user.password_hash);
+      if (!validPass) {
+        await logAuthEvent(p, user.id, 'ADMIN_LOGIN_FAIL', req);
+        sendJson(res, 401, {
+          success: false,
+          error: { message: 'Invalid official credentials.' }
+        });
+        return true;
+      }
+
+      if (user.role !== 'ADMIN') {
+        await logAuthEvent(p, user.id, 'ADMIN_LOGIN_DENIED_ROLE', req);
+        sendJson(res, 403, {
+          success: false,
+          error: { message: 'Access denied: Official / Admin privileges are required to sign in here.' }
+        });
+        return true;
+      }
+
+      await p.query('UPDATE users SET last_login_at = NOW() WHERE id = ?;', [user.id]);
+      await logAuthEvent(p, user.id, 'ADMIN_LOGIN_OK', req);
+
+      const userObj = {
+        id: user.id,
+        fullName: user.full_name,
+        email: user.email,
+        mobile: user.mobile,
+        role: user.role,
+        preferredLanguage: user.preferred_language
+      };
+
+      const token = jwt.sign({ id: user.id, email: user.email, mobile: user.mobile, role: user.role }, JWT_SECRET, {
+        expiresIn: body.rememberMe ? '7d' : '24h'
+      });
+
+      sendJson(res, 200, { success: true, data: { token, user: userObj } });
+      return true;
+    }
+
+    // ---------------------------------------------------------
+    // 23. Admin Overview & Analytics: GET /api/admin/overview
+    // ---------------------------------------------------------
+    if (pathname === '/api/admin/overview' && req.method === 'GET') {
+      const admin = await requireAdmin(req, res, p);
+      if (!admin) return true;
+
+      const [[schemeStats]] = await p.query('SELECT COUNT(*) AS total, SUM(CASE WHEN is_active = TRUE THEN 1 ELSE 0 END) AS active FROM schemes;');
+      const [[userStats]] = await p.query("SELECT COUNT(*) AS total, SUM(CASE WHEN role = 'ADMIN' THEN 1 ELSE 0 END) AS admins, SUM(CASE WHEN role = 'FARMER' THEN 1 ELSE 0 END) AS farmers, SUM(CASE WHEN is_active = TRUE THEN 1 ELSE 0 END) AS activeUsers FROM users;");
+      const [[savedStats]] = await p.query('SELECT COUNT(*) AS total FROM saved_schemes;');
+      const [appStats] = await p.query('SELECT status, COUNT(*) AS count FROM application_progress GROUP BY status;');
+      let auditRows = [];
+      try {
+        const [logs] = await p.query('SELECT l.id, l.user_id AS userId, u.full_name AS userName, u.email, l.event, l.ip, l.created_at AS createdAt FROM auth_audit_log l LEFT JOIN users u ON l.user_id = u.id ORDER BY l.created_at DESC LIMIT 25;');
+        auditRows = logs;
+      } catch (e) {}
+
+      sendJson(res, 200, {
+        success: true,
+        data: {
+          schemes: { total: Number(schemeStats.total || 0), active: Number(schemeStats.active || 0) },
+          users: { total: Number(userStats.total || 0), admins: Number(userStats.admins || 0), farmers: Number(userStats.farmers || 0), active: Number(userStats.activeUsers || 0) },
+          savedSchemesCount: Number(savedStats.total || 0),
+          applicationsByStatus: appStats || [],
+          recentAuditLogs: auditRows
+        }
+      });
+      return true;
+    }
+
+    // ---------------------------------------------------------
+    // 24. Admin Schemes CRUD: GET / POST / PUT / DELETE /api/admin/schemes
+    // ---------------------------------------------------------
+    if (pathname === '/api/admin/schemes' && req.method === 'GET') {
+      const admin = await requireAdmin(req, res, p);
+      if (!admin) return true;
+
+      const [rows] = await p.query(`
+        SELECT s.*, c.name_en AS category_name, c.slug AS category_slug
+        FROM schemes s
+        LEFT JOIN scheme_categories c ON s.category_id = c.id
+        ORDER BY s.updated_at DESC, s.id ASC;
+      `);
+      sendJson(res, 200, { success: true, data: rows.map(formatScheme) });
+      return true;
+    }
+
+    if (pathname === '/api/admin/schemes' && req.method === 'POST') {
+      const admin = await requireAdmin(req, res, p);
+      if (!admin) return true;
+
+      const body = await parseBody(req);
+      const nameEn = (body.name || body.nameEn || '').trim();
+      if (!nameEn) {
+        sendJson(res, 400, { success: false, error: { message: 'Scheme name is required.' } });
+        return true;
+      }
+
+      const slugBase = nameEn.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 48) || 'scheme';
+      const id = (body.id || `${slugBase}-${Date.now().toString(36)}`).trim();
+      const code = (body.code || `KS-${Date.now().toString().slice(-4)}`).trim();
+      const slug = (body.slug || id).trim();
+
+      const catInput = (body.category || '').trim();
+      let categoryId = parseInt(body.categoryId || 0, 10) || 1;
+      if (catInput) {
+        const [cats] = await p.query('SELECT id FROM scheme_categories WHERE slug = ? OR name_en = ? LIMIT 1;', [catInput, catInput]);
+        if (cats.length) categoryId = cats[0].id;
+      }
+
+      await p.query(
+        `INSERT INTO schemes (
+          id, code, slug, name_en, name_hi, category_id, issuing_body, issuing_body_hi,
+          summary_en, summary_hi, benefits, eligibility, documents_required, steps,
+          official_url, apply_url, tags, keywords, subsidy_highlight, badge,
+          min_land_hectares, max_land_hectares, target_beneficiary, deadline,
+          last_verified_date, source_url, is_active
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
+        [
+          id, code, slug, nameEn, (body.nameHi || nameEn).trim(), categoryId,
+          (body.issuingBody || 'Government of India').trim(), (body.issuingBodyHi || body.issuingBody || 'भारत सरकार').trim(),
+          (body.summary || body.tagline || nameEn).trim(), (body.summaryHi || body.taglineHi || body.summary || nameEn).trim(),
+          JSON.stringify(Array.isArray(body.benefits) ? body.benefits : []),
+          JSON.stringify(Array.isArray(body.eligibility) ? body.eligibility : []),
+          JSON.stringify(Array.isArray(body.documents) ? body.documents : []),
+          JSON.stringify(Array.isArray(body.procedure) ? body.procedure : []),
+          (body.officialUrl || 'https://agriwelfare.gov.in').trim(),
+          body.applyUrl ? String(body.applyUrl).trim() : null,
+          JSON.stringify(Array.isArray(body.farmerTypes) ? body.farmerTypes : ['marginal', 'small', 'medium', 'large']),
+          JSON.stringify(Array.isArray(body.keywords) ? body.keywords : []),
+          (body.subsidyHighlight || 'As per scheme norms').trim(),
+          (body.badge || 'Official Scheme').trim(),
+          parseFloat(body.minLand || 0),
+          parseFloat(body.maxLand || 999),
+          (body.targetBeneficiary || 'All eligible farmers').trim(),
+          body.deadline ? String(body.deadline).trim() : null,
+          (body.lastVerified || 'December 2026').trim(),
+          (body.sourceUrl || body.officialUrl || 'https://agriwelfare.gov.in').trim(),
+          body.isActive === false ? 0 : 1
+        ]
+      );
+
+      await logAuthEvent(p, admin.id, `ADMIN_CREATE_SCHEME:${id}`, req);
+      const [created] = await p.query('SELECT s.*, c.name_en AS category_name, c.slug AS category_slug FROM schemes s LEFT JOIN scheme_categories c ON s.category_id = c.id WHERE s.id = ?;', [id]);
+      sendJson(res, 201, { success: true, data: formatScheme(created[0]) });
+      return true;
+    }
+
+    if (pathname.startsWith('/api/admin/schemes/') && req.method === 'PUT') {
+      const admin = await requireAdmin(req, res, p);
+      if (!admin) return true;
+
+      const schemeId = decodeURIComponent(pathname.replace('/api/admin/schemes/', '')).trim();
+      const body = await parseBody(req);
+
+      const [existing] = await p.query('SELECT * FROM schemes WHERE id = ? LIMIT 1;', [schemeId]);
+      if (!existing.length) {
+        sendJson(res, 404, { success: false, error: { message: `Scheme "${schemeId}" not found.` } });
+        return true;
+      }
+
+      const cur = existing[0];
+      let categoryId = cur.category_id;
+      if (body.category) {
+        const [cats] = await p.query('SELECT id FROM scheme_categories WHERE slug = ? OR name_en = ? LIMIT 1;', [body.category, body.category]);
+        if (cats.length) categoryId = cats[0].id;
+      } else if (body.categoryId) {
+        categoryId = parseInt(body.categoryId, 10) || cur.category_id;
+      }
+
+      await p.query(
+        `UPDATE schemes SET
+          code = ?, name_en = ?, name_hi = ?, category_id = ?, issuing_body = ?, issuing_body_hi = ?,
+          summary_en = ?, summary_hi = ?, benefits = ?, eligibility = ?, documents_required = ?, steps = ?,
+          official_url = ?, apply_url = ?, tags = ?, keywords = ?, subsidy_highlight = ?, badge = ?,
+          min_land_hectares = ?, max_land_hectares = ?, target_beneficiary = ?, deadline = ?,
+          last_verified_date = ?, source_url = ?, is_active = ?
+         WHERE id = ?;`,
+        [
+          body.code !== undefined ? String(body.code).trim() : cur.code,
+          body.name !== undefined ? String(body.name).trim() : cur.name_en,
+          body.nameHi !== undefined ? String(body.nameHi).trim() : cur.name_hi,
+          categoryId,
+          body.issuingBody !== undefined ? String(body.issuingBody).trim() : cur.issuing_body,
+          body.issuingBodyHi !== undefined ? String(body.issuingBodyHi).trim() : cur.issuing_body_hi,
+          (body.summary !== undefined || body.tagline !== undefined) ? String(body.summary ?? body.tagline).trim() : cur.summary_en,
+          (body.summaryHi !== undefined || body.taglineHi !== undefined) ? String(body.summaryHi ?? body.taglineHi).trim() : cur.summary_hi,
+          body.benefits !== undefined ? JSON.stringify(body.benefits) : (typeof cur.benefits === 'string' ? cur.benefits : JSON.stringify(cur.benefits || [])),
+          body.eligibility !== undefined ? JSON.stringify(body.eligibility) : (typeof cur.eligibility === 'string' ? cur.eligibility : JSON.stringify(cur.eligibility || [])),
+          body.documents !== undefined ? JSON.stringify(body.documents) : (typeof cur.documents_required === 'string' ? cur.documents_required : JSON.stringify(cur.documents_required || [])),
+          body.procedure !== undefined ? JSON.stringify(body.procedure) : (typeof cur.steps === 'string' ? cur.steps : JSON.stringify(cur.steps || [])),
+          body.officialUrl !== undefined ? String(body.officialUrl).trim() : cur.official_url,
+          body.applyUrl !== undefined ? (body.applyUrl ? String(body.applyUrl).trim() : null) : cur.apply_url,
+          body.farmerTypes !== undefined ? JSON.stringify(body.farmerTypes) : (typeof cur.tags === 'string' ? cur.tags : JSON.stringify(cur.tags || [])),
+          body.keywords !== undefined ? JSON.stringify(body.keywords) : (typeof cur.keywords === 'string' ? cur.keywords : JSON.stringify(cur.keywords || [])),
+          body.subsidyHighlight !== undefined ? String(body.subsidyHighlight).trim() : cur.subsidy_highlight,
+          body.badge !== undefined ? String(body.badge).trim() : cur.badge,
+          body.minLand !== undefined ? parseFloat(body.minLand) : cur.min_land_hectares,
+          body.maxLand !== undefined ? parseFloat(body.maxLand) : cur.max_land_hectares,
+          body.targetBeneficiary !== undefined ? String(body.targetBeneficiary).trim() : cur.target_beneficiary,
+          body.deadline !== undefined ? (body.deadline ? String(body.deadline).trim() : null) : cur.deadline,
+          body.lastVerified !== undefined ? String(body.lastVerified).trim() : cur.last_verified_date,
+          body.sourceUrl !== undefined ? String(body.sourceUrl).trim() : cur.source_url,
+          body.isActive !== undefined ? (body.isActive ? 1 : 0) : cur.is_active,
+          schemeId
+        ]
+      );
+
+      await logAuthEvent(p, admin.id, `ADMIN_UPDATE_SCHEME:${schemeId}`, req);
+      const [updated] = await p.query('SELECT s.*, c.name_en AS category_name, c.slug AS category_slug FROM schemes s LEFT JOIN scheme_categories c ON s.category_id = c.id WHERE s.id = ?;', [schemeId]);
+      sendJson(res, 200, { success: true, data: formatScheme(updated[0]) });
+      return true;
+    }
+
+    if (pathname.startsWith('/api/admin/schemes/') && req.method === 'DELETE') {
+      const admin = await requireAdmin(req, res, p);
+      if (!admin) return true;
+
+      const schemeId = decodeURIComponent(pathname.replace('/api/admin/schemes/', '')).trim();
+      const [result] = await p.query('DELETE FROM schemes WHERE id = ?;', [schemeId]);
+      if (!result.affectedRows) {
+        sendJson(res, 404, { success: false, error: { message: `Scheme "${schemeId}" not found.` } });
+        return true;
+      }
+      await logAuthEvent(p, admin.id, `ADMIN_DELETE_SCHEME:${schemeId}`, req);
+      sendJson(res, 200, { success: true, message: 'Scheme deleted.' });
+      return true;
+    }
+
+    // ---------------------------------------------------------
+    // 25. Admin Users & Privileges: GET / POST / PUT /api/admin/users
+    // ---------------------------------------------------------
+    if (pathname === '/api/admin/users' && req.method === 'GET') {
+      const admin = await requireAdmin(req, res, p);
+      if (!admin) return true;
+
+      const [rows] = await p.query(`
+        SELECT u.id, u.full_name AS fullName, u.email, u.mobile, u.role, u.preferred_language AS preferredLanguage,
+               u.is_active AS isActive, u.created_at AS createdAt, u.last_login_at AS lastLoginAt,
+               up.state, up.district, up.farmer_category AS farmerCategory
+        FROM users u
+        LEFT JOIN user_profiles up ON u.id = up.user_id
+        ORDER BY u.role DESC, u.created_at DESC;
+      `);
+      sendJson(res, 200, {
+        success: true,
+        data: rows.map(r => ({ ...r, isActive: Boolean(r.isActive) }))
+      });
+      return true;
+    }
+
+    if (pathname === '/api/admin/users' && req.method === 'POST') {
+      const admin = await requireAdmin(req, res, p);
+      if (!admin) return true;
+
+      const body = await parseBody(req);
+      const fullName = (body.fullName || '').trim();
+      const email = (body.email || '').trim().toLowerCase() || null;
+      const mobile = (body.mobile || '').trim() || null;
+      const password = body.password || '';
+      const role = body.role === 'ADMIN' ? 'ADMIN' : 'FARMER';
+
+      if (!fullName || (!email && !mobile) || password.length < 6) {
+        sendJson(res, 400, { success: false, error: { message: 'Full name, email or mobile, and password (min 6 chars) are required.' } });
+        return true;
+      }
+
+      const [dup] = await p.query('SELECT id FROM users WHERE (email IS NOT NULL AND email = ?) OR (mobile IS NOT NULL AND mobile = ?);', [email, mobile]);
+      if (dup.length) {
+        sendJson(res, 409, { success: false, error: { message: 'A user with this email or mobile already exists.' } });
+        return true;
+      }
+
+      const hash = await bcrypt.hash(password, 10);
+      const [ins] = await p.query(
+        'INSERT INTO users (full_name, email, mobile, password_hash, role, preferred_language, is_active) VALUES (?, ?, ?, ?, ?, ?, TRUE);',
+        [fullName, email, mobile, hash, role, body.preferredLanguage === 'hi' ? 'hi' : 'en']
+      );
+      await p.query('INSERT INTO user_profiles (user_id, state) VALUES (?, ?);', [ins.insertId, (body.state || '').trim() || null]);
+      await logAuthEvent(p, admin.id, `ADMIN_CREATE_USER:${ins.insertId}:${role}`, req);
+
+      sendJson(res, 201, {
+        success: true,
+        data: { id: ins.insertId, fullName, email, mobile, role, isActive: true }
+      });
+      return true;
+    }
+
+    if (pathname.startsWith('/api/admin/users/') && req.method === 'PUT') {
+      const admin = await requireAdmin(req, res, p);
+      if (!admin) return true;
+
+      const targetId = parseInt(pathname.replace('/api/admin/users/', '').trim(), 10);
+      const body = await parseBody(req);
+
+      const [rows] = await p.query('SELECT id, role, is_active FROM users WHERE id = ? LIMIT 1;', [targetId]);
+      if (!rows.length) {
+        sendJson(res, 404, { success: false, error: { message: 'User not found.' } });
+        return true;
+      }
+
+      if (targetId === admin.id && (body.role === 'FARMER' || body.isActive === false)) {
+        sendJson(res, 400, { success: false, error: { message: 'You cannot demote or suspend your own active admin account.' } });
+        return true;
+      }
+
+      const nextRole = body.role ? (body.role === 'ADMIN' ? 'ADMIN' : 'FARMER') : rows[0].role;
+      const nextActive = body.isActive !== undefined ? (body.isActive ? 1 : 0) : rows[0].is_active;
+
+      await p.query('UPDATE users SET role = ?, is_active = ? WHERE id = ?;', [nextRole, nextActive, targetId]);
+      await logAuthEvent(p, admin.id, `ADMIN_UPDATE_USER:${targetId}:${nextRole}:${nextActive}`, req);
+
+      sendJson(res, 200, { success: true, data: { id: targetId, role: nextRole, isActive: Boolean(nextActive) } });
+      return true;
+    }
+
+    // ---------------------------------------------------------
+    // 26. Admin Applications Review: GET / PUT /api/admin/applications
+    // ---------------------------------------------------------
+    if (pathname === '/api/admin/applications' && req.method === 'GET') {
+      const admin = await requireAdmin(req, res, p);
+      if (!admin) return true;
+
+      const [rows] = await p.query(`
+        SELECT ap.id, ap.user_id AS userId, u.full_name AS farmerName, u.email, u.mobile,
+               ap.scheme_id AS schemeId, s.name_en AS schemeName, ap.status, ap.notes, ap.updated_at AS updatedAt
+        FROM application_progress ap
+        JOIN users u ON ap.user_id = u.id
+        LEFT JOIN schemes s ON ap.scheme_id = s.id
+        ORDER BY ap.updated_at DESC
+        LIMIT 100;
+      `);
+      sendJson(res, 200, { success: true, data: rows });
+      return true;
+    }
+
+    if (pathname.startsWith('/api/admin/applications/') && req.method === 'PUT') {
+      const admin = await requireAdmin(req, res, p);
+      if (!admin) return true;
+
+      const appId = parseInt(pathname.replace('/api/admin/applications/', '').trim(), 10);
+      const body = await parseBody(req);
+      const validStatuses = ['NOT_STARTED', 'DOCUMENTS_PENDING', 'APPLIED', 'APPROVED', 'REJECTED', 'UNKNOWN'];
+      const status = validStatuses.includes(body.status) ? body.status : null;
+      if (!status) {
+        sendJson(res, 400, { success: false, error: { message: 'Invalid application status.' } });
+        return true;
+      }
+
+      await p.query('UPDATE application_progress SET status = ?, notes = COALESCE(?, notes) WHERE id = ?;', [status, body.notes !== undefined ? String(body.notes) : null, appId]);
+      await logAuthEvent(p, admin.id, `ADMIN_UPDATE_APP:${appId}:${status}`, req);
+      sendJson(res, 200, { success: true, data: { id: appId, status } });
+      return true;
+    }
+
+    // ---------------------------------------------------------
+    // 27. Admin Site Settings: GET / PUT /api/admin/settings
+    // ---------------------------------------------------------
+    if (pathname === '/api/admin/settings' && req.method === 'GET') {
+      const admin = await requireAdmin(req, res, p);
+      if (!admin) return true;
+      sendJson(res, 200, { success: true, data: readSiteSettings() });
+      return true;
+    }
+
+    if (pathname === '/api/admin/settings' && req.method === 'PUT') {
+      const admin = await requireAdmin(req, res, p);
+      if (!admin) return true;
+      const body = await parseBody(req);
+      const updated = writeSiteSettings(body);
+      await logAuthEvent(p, admin.id, 'ADMIN_UPDATE_SETTINGS', req);
+      sendJson(res, 200, { success: true, data: updated });
       return true;
     }
 

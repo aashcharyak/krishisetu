@@ -650,7 +650,68 @@ function handleSchemeUrlParam() {
   }
 }
 
+function applyAdminSchemeOverrides() {
+  if (typeof SCHEMES_DATA === 'undefined' || !Array.isArray(SCHEMES_DATA)) return;
+  try {
+    const key = (typeof KrishiConfig !== 'undefined' && KrishiConfig.adminSchemeOverridesKey) || 'krishi_admin_scheme_overrides';
+    const raw = localStorage.getItem(key);
+    if (!raw) return;
+    const ov = JSON.parse(raw);
+    if (!ov) return;
+    const deleted = new Set(ov.deletedIds || []);
+    const updatedMap = ov.updated || {};
+    const createdList = Array.isArray(ov.created) ? ov.created : [];
+
+    const next = [];
+    createdList.forEach(item => {
+      if (item && !deleted.has(item.id) && item.isActive !== false) {
+        next.push(item);
+      }
+    });
+    SCHEMES_DATA.forEach(s => {
+      if (deleted.has(s.id)) return;
+      const merged = updatedMap[s.id] ? { ...s, ...updatedMap[s.id] } : s;
+      if (merged.isActive !== false) {
+        next.push(merged);
+      }
+    });
+    SCHEMES_DATA.length = 0;
+    next.forEach(item => SCHEMES_DATA.push(item));
+  } catch (e) {}
+}
+
+function applyAdminSiteSettings() {
+  try {
+    const key = (typeof KrishiConfig !== 'undefined' && KrishiConfig.adminSiteSettingsKey) || 'krishi_admin_site_settings';
+    const raw = localStorage.getItem(key);
+    if (!raw) return;
+    const settings = JSON.parse(raw);
+    if (!settings) return;
+
+    if (settings.verifiedLabel) {
+      document.querySelectorAll('[data-i18n="topBarVerified"]').forEach(el => {
+        el.textContent = settings.verifiedLabel;
+      });
+    }
+
+    if (settings.announcementText && !document.getElementById('globalAnnouncementBanner')) {
+      const banner = document.createElement('div');
+      banner.id = 'globalAnnouncementBanner';
+      const typeClass = settings.announcementType === 'urgent' ? 'urgent' : (settings.announcementType === 'warning' ? 'warning' : '');
+      banner.className = `global-announcement-banner ${typeClass}`.trim();
+      banner.setAttribute('role', 'status');
+      banner.textContent = settings.announcementText;
+      const topNav = document.getElementById('topNav');
+      if (topNav && topNav.parentNode) {
+        topNav.parentNode.insertBefore(banner, topNav.nextSibling);
+      }
+    }
+  } catch (e) {}
+}
+
 document.addEventListener("DOMContentLoaded", async () => {
+  applyAdminSchemeOverrides();
+  applyAdminSiteSettings();
   handleLegacyDeepLinks();
   highlightActiveSideNav();
   initHamburgerMenu();
@@ -737,6 +798,13 @@ function initAuthNav() {
       const displayName = (user && (user.fullName || user.name || user.email || user.mobile)) || 'Farmer';
       if (avatar) avatar.textContent = displayName.charAt(0).toUpperCase();
       if (name) name.textContent = displayName;
+    }
+    if (profileDropdown && user && user.role === 'ADMIN' && !profileDropdown.querySelector('[href="admin.html"]')) {
+      const adminLink = document.createElement('a');
+      adminLink.href = 'admin.html';
+      adminLink.className = 'dropdown-item';
+      adminLink.textContent = '🛡️ Admin Portal';
+      profileDropdown.insertBefore(adminLink, profileDropdown.firstChild);
     }
   } else {
     if (loginBtn) loginBtn.style.display = 'inline-flex';

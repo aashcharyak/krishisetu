@@ -1121,7 +1121,38 @@ function initLoanEventListeners() {
   }
 }
 
+function applyAdminLoanOverrides() {
+  if (typeof LOANS_DATA === 'undefined' || !Array.isArray(LOANS_DATA)) return;
+  try {
+    const key = (typeof KrishiConfig !== 'undefined' && KrishiConfig.adminLoanOverridesKey) || 'krishi_admin_loan_overrides';
+    const raw = localStorage.getItem(key);
+    if (!raw) return;
+    const ov = JSON.parse(raw);
+    if (!ov) return;
+    const deleted = new Set(ov.deletedIds || []);
+    const updatedMap = ov.updated || {};
+    const createdList = Array.isArray(ov.created) ? ov.created : [];
+
+    const next = [];
+    createdList.forEach(item => {
+      if (item && !deleted.has(item.id) && item.isActive !== false) {
+        next.push(item);
+      }
+    });
+    LOANS_DATA.forEach(l => {
+      if (deleted.has(l.id)) return;
+      const merged = updatedMap[l.id] ? { ...l, ...updatedMap[l.id] } : l;
+      if (merged.isActive !== false) {
+        next.push(merged);
+      }
+    });
+    LOANS_DATA.length = 0;
+    next.forEach(item => LOANS_DATA.push(item));
+  } catch (e) {}
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
+  applyAdminLoanOverrides();
   if (typeof KrishiApi !== 'undefined' && KrishiApi.getSavedLoans) {
     try {
       const apiSaved = await KrishiApi.getSavedLoans();

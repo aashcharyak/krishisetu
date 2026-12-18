@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Official Admin Portal — KrishiSetu (कृषि सेतु)</title>
+  <meta name="description" content="KrishiSetu Official Admin Control Panel for managing agricultural schemes, loans, user privileges, and portal configuration.">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛡️</text></svg>">
+</head>
+<body>
+
+  <!-- Top Information Bar -->
+  <header class="top-bar">
+    <div class="top-bar-left">
+      <span data-i18n="topBarTitle">KrishiSetu — Independent Academic PBL Project · Farmer Scheme &amp; Loan Guidance Directory (Not an Official Government Portal)</span>
+    </div>
+    <div class="top-bar-right">
+      <span id="adminModeBadge">🛡️ Official Admin Mode</span>
+    </div>
+  </header>
+
+  <!-- Sticky Navigation Bar -->
+  <nav class="top-nav" id="topNav">
+    <div class="nav-brand">
+      <a href="index.html" style="display:flex; align-items:center; gap:12px; text-decoration:none;">
+        <div class="brand-emblem">🛡️</div>
+        <div class="brand-text">
+          <h1>KrishiSetu Admin</h1>
+        </div>
+      </a>
+    </div>
+
+    <div class="nav-actions">
+      <a href="schemes.html" class="btn-outline" target="_blank" rel="noopener noreferrer">
+        <span>🌾 View Schemes</span>
+      </a>
+      <a href="loans.html" class="btn-outline" target="_blank" rel="noopener noreferrer">
+        <span>🏦 View Loans</span>
+      </a>
+      <a href="index.html" class="btn-outline">
+        <span>🏠 Live Portal</span>
+      </a>
+      <div class="auth-profile-chip" id="adminProfileChip">
+        <button class="profile-chip-btn" id="adminLogoutBtn" title="Sign Out of Admin Portal">
+          <span class="profile-avatar" id="adminAvatar">A</span>
+          <span class="profile-name" id="adminNameLabel">Official</span>
+          <span style="font-size:0.75rem; color:var(--color-danger); font-weight:700; margin-left:4px;">Logout</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Admin Container -->
+  <main class="admin-container">
+    <div class="admin-header-row">
+      <div>
+        <span class="admin-kicker">OFFICIAL CONTROL PANEL · PRIVILEGED ACCESS</span>
+        <h2 class="admin-page-title">Portal Administration &amp; Content Governance</h2>
+        <p class="admin-page-subtitle">Create, edit, archive, or remove schemes and loans, manage user roles &amp; account status, review applications, and configure global portal notices.</p>
+      </div>
+      <div class="admin-header-actions">
+        <button class="btn-primary" id="btnQuickAddScheme">+ Add Scheme</button>
+        <button class="btn-outline" id="btnQuickAddLoan">+ Add Loan</button>
+      </div>
+    </div>
+
+    <!-- Inline Toast / Status Banner -->
+    <div id="adminToast" class="admin-toast" role="status" aria-live="polite"></div>
+
+    <!-- KPI Cards -->
+    <section class="admin-kpi-grid" aria-label="Portal Statistics">
+      <div class="admin-kpi-card">
+        <div class="admin-kpi-label">Active Schemes</div>
+        <div class="admin-kpi-value mono-num" id="kpiSchemes">—</div>
+        <div class="admin-kpi-sub" id="kpiSchemesSub">Loading catalog...</div>
+      </div>
+      <div class="admin-kpi-card">
+        <div class="admin-kpi-label">Active Agri Loans</div>
+        <div class="admin-kpi-value mono-num" id="kpiLoans">—</div>
+        <div class="admin-kpi-sub" id="kpiLoansSub">Loading loans...</div>
+      </div>
+      <div class="admin-kpi-card">
+        <div class="admin-kpi-label">Registered Accounts</div>
+        <div class="admin-kpi-value mono-num" id="kpiUsers">—</div>
+        <div class="admin-kpi-sub" id="kpiUsersSub">Farmers &amp; Officials</div>
+      </div>
+      <div class="admin-kpi-card">
+        <div class="admin-kpi-label">Tracked Applications</div>
+        <div class="admin-kpi-value mono-num" id="kpiApps">—</div>
+        <div class="admin-kpi-sub" id="kpiAppsSub">Saved &amp; Pipeline</div>
+      </div>
+    </section>
+
+    <!-- Admin Tabs -->
+    <div class="admin-tabs" role="tablist">
+      <button class="admin-tab-btn active" data-tab="schemes" role="tab" aria-selected="true">🌾 Schemes Catalog</button>
+      <button class="admin-tab-btn" data-tab="loans" role="tab" aria-selected="false">🏦 Loans Catalog</button>
+      <button class="admin-tab-btn" data-tab="users" role="tab" aria-selected="false">👥 Users &amp; Privileges</button>
+      <button class="admin-tab-btn" data-tab="applications" role="tab" aria-selected="false">📋 Applications &amp; Audit</button>
+      <button class="admin-tab-btn" data-tab="settings" role="tab" aria-selected="false">⚙️ Site Settings</button>
+    </div>
+
+    <!-- TAB 1: Schemes Catalog -->
+    <section class="admin-tab-panel active" id="tab-schemes">
+      <div class="admin-toolbar">
+        <input type="text" id="adminSchemeSearch" class="admin-input" placeholder="Search schemes by name, code, or issuing body...">
+        <select id="adminSchemeCatFilter" class="admin-select">
+          <option value="all">All Categories</option>
+        </select>
+        <button class="btn-primary" id="btnAddScheme">+ New Scheme</button>
+      </div>
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Code / ID</th>
+              <th>Scheme Name</th>
+              <th>Category</th>
+              <th>Subsidy / Highlight</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="adminSchemesBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 2: Loans Catalog -->
+    <section class="admin-tab-panel" id="tab-loans">
+      <div class="admin-toolbar">
+        <input type="text" id="adminLoanSearch" class="admin-input" placeholder="Search loans by name, code, or bank...">
+        <select id="adminLoanCatFilter" class="admin-select">
+          <option value="all">All Loan Categories</option>
+        </select>
+        <button class="btn-primary" id="btnAddLoan">+ New Loan</button>
+      </div>
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>Loan Name</th>
+              <th>Category</th>
+              <th>Interest / Highlight</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="adminLoansBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 3: Users & Privileges -->
+    <section class="admin-tab-panel" id="tab-users">
+      <div class="admin-toolbar">
+        <input type="text" id="adminUserSearch" class="admin-input" placeholder="Search users by name, email, or mobile...">
+        <button class="btn-primary" id="btnAddUser">+ Create Official / User</button>
+      </div>
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Contact (Email / Mobile)</th>
+              <th>State</th>
+              <th>Role</th>
+              <th>Account Status</th>
+              <th>Privileges / Actions</th>
+            </tr>
+          </thead>
+          <tbody id="adminUsersBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 4: Applications & Audit -->
+    <section class="admin-tab-panel" id="tab-applications">
+      <div class="admin-split-grid">
+        <div class="admin-card-box">
+          <h3 class="admin-box-title">📋 Farmer Application Pipeline</h3>
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Farmer</th>
+                  <th>Scheme</th>
+                  <th>Status</th>
+                  <th>Update</th>
+                </tr>
+              </thead>
+              <tbody id="adminAppsBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="admin-card-box">
+          <h3 class="admin-box-title">🛡️ Recent Security &amp; Admin Audit Log</h3>
+          <div class="admin-audit-list" id="adminAuditList">
+            <p class="admin-muted">Loading audit events...</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: Site Settings -->
+    <section class="admin-tab-panel" id="tab-settings">
+      <div class="admin-card-box" style="max-width: 760px;">
+        <h3 class="admin-box-title">⚙️ Global Portal Configuration</h3>
+        <form id="adminSettingsForm" class="admin-form-grid">
+          <div class="admin-field-full">
+            <label for="settingAnnouncement">Global Announcement Banner (shown at top of portal; leave blank to hide)</label>
+            <input type="text" id="settingAnnouncement" class="admin-input" placeholder="e.g. Kharif 2026 PMFBY enrolment window is open till 31st July.">
+          </div>
+          <div>
+            <label for="settingAnnouncementType">Banner Style</label>
+            <select id="settingAnnouncementType" class="admin-select">
+              <option value="info">Info (Forest Green)</option>
+              <option value="warning">Advisory (Harvest Gold)</option>
+              <option value="urgent">Urgent Notice (Alert Red)</option>
+            </select>
+          </div>
+          <div>
+            <label for="settingVerifiedLabel">Directory Verified Date Label</label>
+            <input type="text" id="settingVerifiedLabel" class="admin-input" placeholder="Directory Data · Updated December 2026">
+          </div>
+          <div>
+            <label for="settingHelplinePhone">Kisan Helpline Phone</label>
+            <input type="text" id="settingHelplinePhone" class="admin-input" placeholder="1800-180-1551">
+          </div>
+          <div>
+            <label for="settingHelplineEmail">Support Email</label>
+            <input type="email" id="settingHelplineEmail" class="admin-input" placeholder="support@krishisetu.in">
+          </div>
+          <div class="admin-field-full" style="display:flex; gap:12px; flex-wrap:wrap; margin-top:8px;">
+            <button type="submit" class="btn-primary">Save Global Settings</button>
+            <button type="button" class="btn-outline" id="btnResetOverrides" style="color:var(--color-danger); border-color:var(--color-danger);">Reset Local Demo Overrides</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal: Add / Edit Scheme -->
+  <div class="admin-modal-overlay" id="schemeModal" aria-hidden="true">
+    <div class="admin-modal">
+      <div class="admin-modal-header">
+        <h3 id="schemeModalTitle">Add New Scheme</h3>
+        <button type="button" class="admin-modal-close" data-close-modal="schemeModal">✕</button>
+      </div>
+      <form id="schemeForm" class="admin-form-grid">
+        <input type="hidden" id="sfIsEdit" value="0">
+        <div>
+          <label for="sfId">Scheme ID (slug)</label>
+          <input type="text" id="sfId" class="admin-input" placeholder="auto-generated if blank">
+        </div>
+        <div>
+          <label for="sfCode">Scheme Code *</label>
+          <input type="text" id="sfCode" class="admin-input" required placeholder="e.g. PMK-001">
+        </div>
+        <div>
+          <label for="sfName">Scheme Name (English) *</label>
+          <input type="text" id="sfName" class="admin-input" required placeholder="e.g. PM-KISAN">
+        </div>
+        <div>
+          <label for="sfNameHi">Scheme Name (Hindi)</label>
+          <input type="text" id="sfNameHi" class="admin-input" placeholder="योजना का नाम">
+        </div>
+        <div>
+          <label for="sfCategory">Category *</label>
+          <input type="text" id="sfCategory" class="admin-input" required placeholder="e.g. Income Support & Pension">
+        </div>
+        <div>
+          <label for="sfIssuingBody">Issuing Authority *</label>
+          <input type="text" id="sfIssuingBody" class="admin-input" required placeholder="e.g. Central Government (MoA&FW)">
+        </div>
+        <div>
+          <label for="sfSubsidy">Subsidy / Benefit Highlight *</label>
+          <input type="text" id="sfSubsidy" class="admin-input" required placeholder="e.g. ₹6,000 / year">
+        </div>
+        <div>
+          <label for="sfBadge">Badge Label</label>
+          <input type="text" id="sfBadge" class="admin-input" placeholder="e.g. Direct Benefit Transfer">
+        </div>
+        <div class="admin-field-full">
+          <label for="sfSummary">Summary / Tagline (English) *</label>
+          <textarea id="sfSummary" class="admin-textarea" rows="2" required></textarea>
+        </div>
+        <div class="admin-field-full">
+          <label for="sfSummaryHi">Summary / Tagline (Hindi)</label>
+          <textarea id="sfSummaryHi" class="admin-textarea" rows="2"></textarea>
+        </div>
+        <div class="admin-field-full">
+          <label for="sfBenefits">Key Benefits (one per line)</label>
+          <textarea id="sfBenefits" class="admin-textarea" rows="3"></textarea>
+        </div>
+        <div class="admin-field-full">
+          <label for="sfEligibility">Eligibility Criteria (one per line)</label>
+          <textarea id="sfEligibility" class="admin-textarea" rows="3"></textarea>
+        </div>
+        <div class="admin-field-full">
+          <label for="sfDocuments">Required Documents (one per line)</label>
+          <textarea id="sfDocuments" class="admin-textarea" rows="2"></textarea>
+        </div>
+        <div>
+          <label for="sfOfficialUrl">Official Portal URL *</label>
+          <input type="url" id="sfOfficialUrl" class="admin-input" required placeholder="https://pmkisan.gov.in">
+        </div>
+        <div>
+          <label for="sfApplyUrl">Direct Apply URL</label>
+          <input type="url" id="sfApplyUrl" class="admin-input" placeholder="https://...">
+        </div>
+        <div>
+          <label for="sfMinLand">Min Land (Hectares)</label>
+          <input type="number" step="0.01" id="sfMinLand" class="admin-input" value="0">
+        </div>
+        <div>
+          <label for="sfMaxLand">Max Land (Hectares)</label>
+          <input type="number" step="0.01" id="sfMaxLand" class="admin-input" value="999">
+        </div>
+        <div>
+          <label for="sfDeadline">Deadline</label>
+          <input type="text" id="sfDeadline" class="admin-input" placeholder="Open Year-Round">
+        </div>
+        <div>
+          <label for="sfLastVerified">Last Verified</label>
+          <input type="text" id="sfLastVerified" class="admin-input" value="December 2026">
+        </div>
+        <div class="admin-field-full">
+          <label class="admin-checkbox-label">
+            <input type="checkbox" id="sfIsActive" checked>
+            <span>Published &amp; Active on Live Portal</span>
+          </label>
+        </div>
+        <div class="admin-field-full admin-modal-footer">
+          <button type="button" class="btn-outline" data-close-modal="schemeModal">Cancel</button>
+          <button type="submit" class="btn-primary">Save Scheme</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Add / Edit Loan -->
+  <div class="admin-modal-overlay" id="loanModal" aria-hidden="true">
+    <div class="admin-modal">
+      <div class="admin-modal-header">
+        <h3 id="loanModalTitle">Add New Agricultural Loan</h3>
+        <button type="button" class="admin-modal-close" data-close-modal="loanModal">✕</button>
+      </div>
+      <form id="loanForm" class="admin-form-grid">
+        <input type="hidden" id="lfIsEdit" value="0">
+        <div>
+          <label for="lfId">Loan ID (slug)</label>
+          <input type="text" id="lfId" class="admin-input" placeholder="auto-generated if blank">
+        </div>
+        <div>
+          <label for="lfCode">Loan Code *</label>
+          <input type="text" id="lfCode" class="admin-input" required placeholder="e.g. LN-KCC-001">
+        </div>
+        <div>
+          <label for="lfName">Loan Name (English) *</label>
+          <input type="text" id="lfName" class="admin-input" required>
+        </div>
+        <div>
+          <label for="lfNameHi">Loan Name (Hindi)</label>
+          <input type="text" id="lfNameHi" class="admin-input">
+        </div>
+        <div>
+          <label for="lfCategory">Loan Category *</label>
+          <input type="text" id="lfCategory" class="admin-input" required placeholder="e.g. Crop & Working Capital">
+        </div>
+        <div>
+          <label for="lfIssuingBody">Issuing Bank / Institution *</label>
+          <input type="text" id="lfIssuingBody" class="admin-input" required>
+        </div>
+        <div>
+          <label for="lfInterestRate">Interest Rate *</label>
+          <input type="text" id="lfInterestRate" class="admin-input" required placeholder="e.g. 7% p.a. (4% effective)">
+        </div>
+        <div>
+          <label for="lfMaxAmount">Max Loan Amount *</label>
+          <input type="text" id="lfMaxAmount" class="admin-input" required placeholder="e.g. Up to ₹3 Lakh">
+        </div>
+        <div>
+          <label for="lfSubsidy">Subsidy / Subvention Highlight *</label>
+          <input type="text" id="lfSubsidy" class="admin-input" required>
+        </div>
+        <div>
+          <label for="lfCollateral">Collateral Requirement</label>
+          <input type="text" id="lfCollateral" class="admin-input" placeholder="e.g. Collateral-free up to ₹2 Lakh">
+        </div>
+        <div class="admin-field-full">
+          <label for="lfTagline">Summary / Tagline *</label>
+          <textarea id="lfTagline" class="admin-textarea" rows="2" required></textarea>
+        </div>
+        <div class="admin-field-full">
+          <label for="lfEligibility">Eligibility (one per line)</label>
+          <textarea id="lfEligibility" class="admin-textarea" rows="3"></textarea>
+        </div>
+        <div class="admin-field-full">
+          <label for="lfDocuments">Documents Required (one per line)</label>
+          <textarea id="lfDocuments" class="admin-textarea" rows="2"></textarea>
+        </div>
+        <div class="admin-field-full">
+          <label for="lfOfficialUrl">Official Portal URL *</label>
+          <input type="url" id="lfOfficialUrl" class="admin-input" required placeholder="https://www.jansamarth.in">
+        </div>
+        <div class="admin-field-full">
+          <label class="admin-checkbox-label">
+            <input type="checkbox" id="lfIsActive" checked>
+            <span>Published &amp; Active on Live Portal</span>
+          </label>
+        </div>
+        <div class="admin-field-full admin-modal-footer">
+          <button type="button" class="btn-outline" data-close-modal="loanModal">Cancel</button>
+          <button type="submit" class="btn-primary">Save Loan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Create Official / User -->
+  <div class="admin-modal-overlay" id="userModal" aria-hidden="true">
+    <div class="admin-modal" style="max-width: 520px;">
+      <div class="admin-modal-header">
+        <h3>Create Official / User Account</h3>
+        <button type="button" class="admin-modal-close" data-close-modal="userModal">✕</button>
+      </div>
+      <form id="userForm" class="admin-form-grid">
+        <div class="admin-field-full">
+          <label for="ufName">Full Name *</label>
+          <input type="text" id="ufName" class="admin-input" required placeholder="e.g. Dr. Arvind Sharma">
+        </div>
+        <div>
+          <label for="ufEmail">Email Address</label>
+          <input type="email" id="ufEmail" class="admin-input" placeholder="official@krishisetu.in">
+        </div>
+        <div>
+          <label for="ufMobile">Mobile Number</label>
+          <input type="text" id="ufMobile" class="admin-input" placeholder="10-digit mobile">
+        </div>
+        <div>
+          <label for="ufState">State</label>
+          <input type="text" id="ufState" class="admin-input" placeholder="e.g. Maharashtra">
+        </div>
+        <div>
+          <label for="ufRole">Privilege Role *</label>
+          <select id="ufRole" class="admin-select">
+            <option value="ADMIN">ADMIN (Official — Full Privileges)</option>
+            <option value="FARMER">FARMER (Standard User)</option>
+          </select>
+        </div>
+        <div class="admin-field-full">
+          <label for="ufPassword">Initial Password (min 6 chars) *</label>
+          <input type="password" id="ufPassword" class="admin-input" required minlength="6">
+        </div>
+        <div class="admin-field-full admin-modal-footer">
+          <button type="button" class="btn-outline" data-close-modal="userModal">Cancel</button>
+          <button type="submit" class="btn-primary">Create Account</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/schemes-data.js"></script>
+  <script src="js/loans-data.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

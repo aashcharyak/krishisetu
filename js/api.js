@@ -59,6 +59,65 @@ const KrishiApi = (function () {
     return !!getToken() && !!getCurrentUser();
   }
 
+  function isAdmin() {
+    const u = getCurrentUser();
+    return isLoggedIn() && u && u.role === 'ADMIN';
+  }
+
+  function readJsonStorage(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  function writeJsonStorage(key, value) {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+    } catch (e) {}
+  }
+
+  async function ensureSeededDemoAdmin() {
+    const users = getDemoUsers();
+    const hasAdmin = users.some(u => u.role === 'ADMIN');
+    if (!hasAdmin) {
+      const passwordHash = await hashDemoPassword('Admin@KrishiSetu2026!');
+      users.push({
+        id: 'demo-admin-1',
+        fullName: 'KrishiSetu Official Admin',
+        email: 'admin@krishisetu.in',
+        mobile: '9876543210',
+        state: 'Delhi',
+        preferredLanguage: 'en',
+        role: 'ADMIN',
+        isActive: true,
+        passwordHash,
+        demoMode: true,
+        createdAt: new Date().toISOString()
+      });
+      saveDemoUsers(users);
+    }
+    return getDemoUsers();
+  }
+
+  function appendLocalAudit(event, detail) {
+    const key = config.adminAuditLogKey || 'krishi_admin_audit_log';
+    const logs = readJsonStorage(key, []);
+    const u = getCurrentUser();
+    logs.unshift({
+      id: 'audit-' + Date.now(),
+      userId: u ? u.id : null,
+      userName: u ? u.fullName : 'System',
+      email: u ? u.email : '',
+      event: detail ? `${event}:${detail}` : event,
+      ip: 'local-browser',
+      createdAt: new Date().toISOString()
+    });
+    writeJsonStorage(key, logs.slice(0, 50));
+  }
+
   function isBackendUnavailable(res) {
     return !res || res.offline === true || res.status === 0 || [404, 405, 502, 503, 504].includes(res.status);
   }
@@ -177,6 +236,7 @@ const KrishiApi = (function () {
     getCurrentUser,
     setCurrentUser,
     isLoggedIn,
+    isAdmin,
     checkBackendOnline,
     isBackendOnline: () => backendAvailable,
 
@@ -276,6 +336,67 @@ const KrishiApi = (function () {
         const token = 'demo-local-' + Date.now();
         setToken(token);
         setCurrentUser(safeUser);
+        return { success: true, data: { token, user: safeUser }, fallback: true };
+      }
+
+      return res;
+    },
+
+    async adminLogin(login, password, rememberMe = false) {
+      const res = await request('/admin/login', {
+        method: 'POST',
+        body: JSON.stringify({ login, password, rememberMe })
+      });
+      if (res.success && res.data && res.data.token) {
+        if (!res.data.user || res.data.user.role !== 'ADMIN') {
+          return {
+            success: false,
+            error: { message: 'Access denied: Official / Admin privileges are required.' }
+          };
+        }
+        setToken(res.data.token);
+        setCurrentUser(res.data.user);
+        return res;
+      }
+
+      if (config.enableLocalFallback && isBackendUnavailable(res)) {
+        const rawIdentifier = (login || '').trim();
+        const normalizedId = rawIdentifier.toLowerCase();
+        const users = await ensureSeededDemoAdmin();
+        const matched = users.find(u =>
+          (u.email && u.email.toLowerCase() === normalizedId) ||
+          (u.mobile && u.mobile.trim() === rawIdentifier)
+        );
+        if (!matched) {
+          return {
+            success: false,
+            error: { message: 'Invalid official credentials. Account not found.' }
+          };
+        }
+        if (matched.isActive === false) {
+          return {
+            success: false,
+            error: { message: 'This official account has been suspended.' }
+          };
+        }
+        const candidateHash = await hashDemoPassword(password || '');
+        if (candidateHash !== matched.passwordHash) {
+          return {
+            success: false,
+            error: { message: 'Invalid official credentials. Incorrect password.' }
+          };
+        }
+        if (matched.role !== 'ADMIN') {
+          return {
+            success: false,
+            error: { message: 'Access denied: This account has FARMER role. Official / Admin privileges required.' }
+          };
+        }
+        const { passwordHash: _stripped, ...safeUser } = matched;
+        const token = 'demo-local-admin-' + Date.now();
+        setToken(token);
+        setCurrentUser(safeUser);
+        appendLocalAudit('ADMIN_LOGIN_OK', safeUser.email || safeUser.mobile);
         return { success: true, data: { token, user: safeUser }, fallback: true };
       }
 
@@ -652,6 +773,356 @@ const KrishiApi = (function () {
         return true;
       } catch (e) {
         return false;
+      }
+    },
+
+    // =========================================================================
+    // Admin / Official Portal Services (Backend + Local Fallback Overrides)
+    // =========================================================================
+    admin: {
+      getSchemeOverrides() {
+        return readJsonStorage(config.adminSchemeOverridesKey || 'krishi_admin_scheme_overrides', {
+          updated: {},
+          created: [],
+          deletedIds: []
+        });
+      },
+
+      saveSchemeOverrides(overrides) {
+        writeJsonStorage(config.adminSchemeOverridesKey || 'krishi_admin_scheme_overrides', overrides);
+      },
+
+      getLoanOverrides() {
+        return readJsonStorage(config.adminLoanOverridesKey || 'krishi_admin_loan_overrides', {
+          updated: {},
+          created: [],
+          deletedIds: []
+        });
+      },
+
+      saveLoanOverrides(overrides) {
+        writeJsonStorage(config.adminLoanOverridesKey || 'krishi_admin_loan_overrides', overrides);
+      },
+
+      getLocalSiteSettings() {
+        return readJsonStorage(config.adminSiteSettingsKey || 'krishi_admin_site_settings', {
+          announcementText: '',
+          announcementType: 'info',
+          verifiedLabel: 'Directory Data · Updated December 2026',
+          helplinePhone: '1800-180-1551',
+          helplineEmail: 'support@krishisetu.in'
+        });
+      },
+
+      async getOverview() {
+        if (!isDemoSession()) {
+          const res = await request('/admin/overview', { method: 'GET' });
+          if (res.success) return res;
+          if (!config.enableLocalFallback || !isBackendUnavailable(res)) return res;
+        }
+        const schemes = await this.getSchemes();
+        const loans = await this.getLoans();
+        const usersRes = await this.getUsers();
+        const users = usersRes.success ? usersRes.data : [];
+        const savedIds = readJsonStorage(config.savedSchemesKey || 'krishi_saved_schemes', []);
+        const progress = readJsonStorage(config.progressKey || 'krishi_app_progress', {});
+        const statusCounts = {};
+        Object.values(progress).forEach(st => {
+          statusCounts[st] = (statusCounts[st] || 0) + 1;
+        });
+        const applicationsByStatus = Object.entries(statusCounts).map(([status, count]) => ({ status, count }));
+        const logs = readJsonStorage(config.adminAuditLogKey || 'krishi_admin_audit_log', []);
+        return {
+          success: true,
+          fallback: true,
+          data: {
+            schemes: {
+              total: schemes.length,
+              active: schemes.filter(s => s.isActive !== false).length
+            },
+            loans: {
+              total: loans.length,
+              active: loans.filter(l => l.isActive !== false).length
+            },
+            users: {
+              total: users.length,
+              admins: users.filter(u => u.role === 'ADMIN').length,
+              farmers: users.filter(u => u.role !== 'ADMIN').length,
+              active: users.filter(u => u.isActive !== false).length
+            },
+            savedSchemesCount: Array.isArray(savedIds) ? savedIds.length : 0,
+            applicationsByStatus,
+            recentAuditLogs: logs
+          }
+        };
+      },
+
+      async getSchemes() {
+        if (!isDemoSession()) {
+          const res = await request('/admin/schemes', { method: 'GET' });
+          if (res.success && Array.isArray(res.data)) return res.data;
+        }
+        const base = (typeof window !== 'undefined' && Array.isArray(window.SCHEMES_DATA))
+          ? window.SCHEMES_DATA
+          : (typeof SCHEMES_DATA !== 'undefined' ? SCHEMES_DATA : []);
+        const ov = this.getSchemeOverrides();
+        const deleted = new Set(ov.deletedIds || []);
+        const merged = base
+          .filter(s => !deleted.has(s.id))
+          .map(s => (ov.updated && ov.updated[s.id] ? { ...s, ...ov.updated[s.id] } : { ...s, isActive: s.isActive !== false }));
+        const created = Array.isArray(ov.created) ? ov.created.filter(s => !deleted.has(s.id)) : [];
+        return [...created, ...merged];
+      },
+
+      async saveScheme(schemeData, isEdit = false) {
+        if (!isDemoSession()) {
+          const endpoint = isEdit ? `/admin/schemes/${encodeURIComponent(schemeData.id)}` : '/admin/schemes';
+          const res = await request(endpoint, {
+            method: isEdit ? 'PUT' : 'POST',
+            body: JSON.stringify(schemeData)
+          });
+          if (res.success) return res;
+          if (!config.enableLocalFallback || !isBackendUnavailable(res)) return res;
+        }
+
+        const ov = this.getSchemeOverrides();
+        if (isEdit && schemeData.id) {
+          const createdIdx = (ov.created || []).findIndex(s => s.id === schemeData.id);
+          if (createdIdx >= 0) {
+            ov.created[createdIdx] = { ...ov.created[createdIdx], ...schemeData };
+          } else {
+            ov.updated = ov.updated || {};
+            ov.updated[schemeData.id] = { ...(ov.updated[schemeData.id] || {}), ...schemeData };
+          }
+          appendLocalAudit('ADMIN_UPDATE_SCHEME', schemeData.id);
+        } else {
+          const slugBase = String(schemeData.name || 'scheme').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'scheme';
+          const id = schemeData.id || `${slugBase}-${Date.now().toString(36)}`;
+          const newItem = {
+            ...schemeData,
+            id,
+            code: schemeData.code || `KS-${Date.now().toString().slice(-4)}`,
+            isActive: schemeData.isActive !== false,
+            lastVerified: schemeData.lastVerified || 'December 2026'
+          };
+          ov.created = ov.created || [];
+          ov.created.unshift(newItem);
+          appendLocalAudit('ADMIN_CREATE_SCHEME', id);
+        }
+        this.saveSchemeOverrides(ov);
+        return { success: true, fallback: true, data: schemeData };
+      },
+
+      async deleteScheme(schemeId) {
+        if (!isDemoSession()) {
+          const res = await request(`/admin/schemes/${encodeURIComponent(schemeId)}`, { method: 'DELETE' });
+          if (res.success) return res;
+          if (!config.enableLocalFallback || !isBackendUnavailable(res)) return res;
+        }
+        const ov = this.getSchemeOverrides();
+        ov.created = (ov.created || []).filter(s => s.id !== schemeId);
+        if (ov.updated && ov.updated[schemeId]) delete ov.updated[schemeId];
+        ov.deletedIds = Array.from(new Set([...(ov.deletedIds || []), schemeId]));
+        this.saveSchemeOverrides(ov);
+        appendLocalAudit('ADMIN_DELETE_SCHEME', schemeId);
+        return { success: true, fallback: true };
+      },
+
+      async getLoans() {
+        const base = (typeof window !== 'undefined' && Array.isArray(window.LOANS_DATA))
+          ? window.LOANS_DATA
+          : (typeof LOANS_DATA !== 'undefined' ? LOANS_DATA : []);
+        const ov = this.getLoanOverrides();
+        const deleted = new Set(ov.deletedIds || []);
+        const merged = base
+          .filter(l => !deleted.has(l.id))
+          .map(l => (ov.updated && ov.updated[l.id] ? { ...l, ...ov.updated[l.id] } : { ...l, isActive: l.isActive !== false }));
+        const created = Array.isArray(ov.created) ? ov.created.filter(l => !deleted.has(l.id)) : [];
+        return [...created, ...merged];
+      },
+
+      async saveLoan(loanData, isEdit = false) {
+        const ov = this.getLoanOverrides();
+        if (isEdit && loanData.id) {
+          const createdIdx = (ov.created || []).findIndex(l => l.id === loanData.id);
+          if (createdIdx >= 0) {
+            ov.created[createdIdx] = { ...ov.created[createdIdx], ...loanData };
+          } else {
+            ov.updated = ov.updated || {};
+            ov.updated[loanData.id] = { ...(ov.updated[loanData.id] || {}), ...loanData };
+          }
+          appendLocalAudit('ADMIN_UPDATE_LOAN', loanData.id);
+        } else {
+          const slugBase = String(loanData.name || 'loan').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'loan';
+          const id = loanData.id || `${slugBase}-${Date.now().toString(36)}`;
+          const newItem = {
+            ...loanData,
+            id,
+            code: loanData.code || `LN-${Date.now().toString().slice(-4)}`,
+            isActive: loanData.isActive !== false,
+            lastVerified: loanData.lastVerified || 'December 2026'
+          };
+          ov.created = ov.created || [];
+          ov.created.unshift(newItem);
+          appendLocalAudit('ADMIN_CREATE_LOAN', id);
+        }
+        this.saveLoanOverrides(ov);
+        return { success: true, fallback: true, data: loanData };
+      },
+
+      async deleteLoan(loanId) {
+        const ov = this.getLoanOverrides();
+        ov.created = (ov.created || []).filter(l => l.id !== loanId);
+        if (ov.updated && ov.updated[loanId]) delete ov.updated[loanId];
+        ov.deletedIds = Array.from(new Set([...(ov.deletedIds || []), loanId]));
+        this.saveLoanOverrides(ov);
+        appendLocalAudit('ADMIN_DELETE_LOAN', loanId);
+        return { success: true, fallback: true };
+      },
+
+      async getUsers() {
+        if (!isDemoSession()) {
+          const res = await request('/admin/users', { method: 'GET' });
+          if (res.success) return res;
+          if (!config.enableLocalFallback || !isBackendUnavailable(res)) return res;
+        }
+        const users = await ensureSeededDemoAdmin();
+        return {
+          success: true,
+          fallback: true,
+          data: users.map(({ passwordHash: _p, ...safe }) => ({
+            ...safe,
+            isActive: safe.isActive !== false
+          }))
+        };
+      },
+
+      async createUser(userData) {
+        if (!isDemoSession()) {
+          const res = await request('/admin/users', {
+            method: 'POST',
+            body: JSON.stringify(userData)
+          });
+          if (res.success) return res;
+          if (!config.enableLocalFallback || !isBackendUnavailable(res)) return res;
+        }
+        const users = await ensureSeededDemoAdmin();
+        const email = (userData.email || '').trim().toLowerCase();
+        const mobile = (userData.mobile || '').trim();
+        if (users.some(u => (email && u.email === email) || (mobile && u.mobile === mobile))) {
+          return { success: false, error: { message: 'A user with this email or mobile already exists.' } };
+        }
+        const passwordHash = await hashDemoPassword(userData.password || '');
+        const newUser = {
+          id: 'demo-' + Date.now(),
+          fullName: (userData.fullName || '').trim(),
+          email,
+          mobile,
+          state: (userData.state || '').trim(),
+          role: userData.role === 'ADMIN' ? 'ADMIN' : 'FARMER',
+          isActive: true,
+          passwordHash,
+          demoMode: true,
+          createdAt: new Date().toISOString()
+        };
+        users.push(newUser);
+        saveDemoUsers(users);
+        appendLocalAudit('ADMIN_CREATE_USER', `${newUser.email || newUser.mobile}:${newUser.role}`);
+        const { passwordHash: _p, ...safe } = newUser;
+        return { success: true, fallback: true, data: safe };
+      },
+
+      async updateUser(userId, updates) {
+        if (!isDemoSession()) {
+          const res = await request(`/admin/users/${encodeURIComponent(userId)}`, {
+            method: 'PUT',
+            body: JSON.stringify(updates)
+          });
+          if (res.success) return res;
+          if (!config.enableLocalFallback || !isBackendUnavailable(res)) return res;
+        }
+        const current = getCurrentUser();
+        if (current && String(current.id) === String(userId) && (updates.role === 'FARMER' || updates.isActive === false)) {
+          return { success: false, error: { message: 'You cannot demote or suspend your own active admin account.' } };
+        }
+        const users = await ensureSeededDemoAdmin();
+        const idx = users.findIndex(u => String(u.id) === String(userId));
+        if (idx < 0) return { success: false, error: { message: 'User not found.' } };
+        if (updates.role) users[idx].role = updates.role === 'ADMIN' ? 'ADMIN' : 'FARMER';
+        if (updates.isActive !== undefined) users[idx].isActive = Boolean(updates.isActive);
+        saveDemoUsers(users);
+        appendLocalAudit('ADMIN_UPDATE_USER', `${userId}:${users[idx].role}:${users[idx].isActive}`);
+        const { passwordHash: _p, ...safe } = users[idx];
+        return { success: true, fallback: true, data: safe };
+      },
+
+      async getApplications() {
+        if (!isDemoSession()) {
+          const res = await request('/admin/applications', { method: 'GET' });
+          if (res.success) return res;
+          if (!config.enableLocalFallback || !isBackendUnavailable(res)) return res;
+        }
+        const progress = readJsonStorage(config.progressKey || 'krishi_app_progress', {});
+        const cur = getCurrentUser();
+        const rows = Object.entries(progress).map(([schemeId, status], i) => ({
+          id: i + 1,
+          userId: cur ? cur.id : 'guest',
+          farmerName: cur ? cur.fullName : 'Local Workspace Farmer',
+          email: cur ? cur.email : '',
+          schemeId,
+          schemeName: schemeId,
+          status,
+          notes: '',
+          updatedAt: new Date().toISOString()
+        }));
+        return { success: true, fallback: true, data: rows };
+      },
+
+      async updateApplication(appId, status, notes) {
+        if (!isDemoSession()) {
+          const res = await request(`/admin/applications/${encodeURIComponent(appId)}`, {
+            method: 'PUT',
+            body: JSON.stringify({ status, notes })
+          });
+          if (res.success) return res;
+          if (!config.enableLocalFallback || !isBackendUnavailable(res)) return res;
+        }
+        return { success: true, fallback: true };
+      },
+
+      async getSettings() {
+        if (!isDemoSession()) {
+          const res = await request('/admin/settings', { method: 'GET' });
+          if (res.success) return res;
+          if (!config.enableLocalFallback || !isBackendUnavailable(res)) return res;
+        }
+        return { success: true, fallback: true, data: this.getLocalSiteSettings() };
+      },
+
+      async saveSettings(settings) {
+        if (!isDemoSession()) {
+          const res = await request('/admin/settings', {
+            method: 'PUT',
+            body: JSON.stringify(settings)
+          });
+          if (res.success) {
+            writeJsonStorage(config.adminSiteSettingsKey || 'krishi_admin_site_settings', res.data);
+            return res;
+          }
+          if (!config.enableLocalFallback || !isBackendUnavailable(res)) return res;
+        }
+        const merged = { ...this.getLocalSiteSettings(), ...(settings || {}), updatedAt: new Date().toISOString() };
+        writeJsonStorage(config.adminSiteSettingsKey || 'krishi_admin_site_settings', merged);
+        appendLocalAudit('ADMIN_UPDATE_SETTINGS', 'site_settings');
+        return { success: true, fallback: true, data: merged };
+      },
+
+      resetLocalOverrides() {
+        localStorage.removeItem(config.adminSchemeOverridesKey || 'krishi_admin_scheme_overrides');
+        localStorage.removeItem(config.adminLoanOverridesKey || 'krishi_admin_loan_overrides');
+        localStorage.removeItem(config.adminSiteSettingsKey || 'krishi_admin_site_settings');
+        appendLocalAudit('ADMIN_RESET_LOCAL_OVERRIDES', 'all');
+        return true;
       }
     }
   };
